@@ -186,7 +186,7 @@ export default async function CourseDetailPage({ params }: CoursePageProps) {
 
         <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-surface-variant/70 pb-6">
           <nav aria-label="Breadcrumbs" className="text-xs text-on-surface-variant flex items-center gap-1.5">
-            <Link href="/" className="hover:text-primary transition-colors">Home</Link>
+            <Link href="/" prefetch={false} className="hover:text-primary transition-colors">Home</Link>
             <span aria-hidden="true" className="text-outline">/</span>
             <Link href="/courses" className="hover:text-primary transition-colors">Courses</Link>
             <span aria-hidden="true" className="text-outline">/</span>

@@ -63,6 +63,13 @@ const PREVIEW_BENEFITS = [
 export default async function HomePage() {
   const [programs, lastUpdated] = await Promise.all([getPrograms(), getCatalogLastUpdated()]);
   const popularBachelorPrograms = resolvePopularBachelorPrograms(programs);
+  const headerProgramDirectory = programs.map((program) => ({
+    slug: program.slug,
+    title: program.title,
+    credential: program.credential,
+    degreeLevel: program.degreeLevel,
+    catalogYear: program.catalogYear,
+  }));
   const computerScienceProgram = popularBachelorPrograms.find(
     (program) => program.slug === "computer-science-bs",
   );
@@ -72,7 +79,7 @@ export default async function HomePage() {
 
   return (
     <div className="flex min-h-screen flex-col bg-background">
-      <AppHeader currentPage="home" initialPrograms={programs} />
+      <AppHeader currentPage="home" initialPrograms={headerProgramDirectory} />
 
       <main id="main-content" className="flex-1">
         <div className="mx-auto w-full max-w-[var(--spacing-container-max)] px-4 py-8 md:px-8 space-y-8">
