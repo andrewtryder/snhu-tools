@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.6](https://github.com/andrewtryder/snhu-tools/compare/v0.6.5...v0.6.6) (2026-12-01)
+
+
+### Performance Improvements
+
+* reduce homepage payload and unnecessary prefetch traffic ([#82](https://github.com/andrewtryder/snhu-tools/issues/82)) ([29a07aa](https://github.com/andrewtryder/snhu-tools/commit/29a07aafd25eb0eb1830d9beec50db58a9e0b0e1))
+
 ## [0.6.5](https://github.com/andrewtryder/snhu-tools/compare/v0.6.4...v0.6.5) (2026-11-24)
 
 
