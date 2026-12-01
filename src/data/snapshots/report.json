@@ -3,8 +3,8 @@
   "provenance": {
     "kind": "postgres",
     "source": "postgres-readonly-export",
-    "sourceDigest": "717b1b7230a131439f5aa8b105d72f91dc164e97d8e95ecb4ba5dc0943981083",
-    "approvalReference": "WEEKLY-2026-11-24",
+    "sourceDigest": "d6455e3249ebeb8b7204848faf133ed6e02c9919be6a3553cc64eb40eb98a514",
+    "approvalReference": "WEEKLY-2026-11-30",
     "approved": true
   },
   "baseline": "approved",
