@@ -30,7 +30,7 @@ export default function NotFound() {
                 Browse All Programs
               </Button>
             </Link>
-            <Link href="/">
+            <Link href="/" prefetch={false}>
               <Button variant="outline" size="sm">
                 <ArrowLeftIcon className="mr-1 h-4 w-4" /> Return Home
               </Button>

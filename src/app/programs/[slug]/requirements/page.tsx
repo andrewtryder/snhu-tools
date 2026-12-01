@@ -153,7 +153,7 @@ export async function ProgramRequirementsContent({ slug }: { slug: string }) {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
 
       <nav className="flex flex-wrap items-center gap-2 text-xs text-on-surface-variant">
-        <Link href="/" className="hover:text-primary hover:underline">
+        <Link href="/" prefetch={false} className="hover:text-primary hover:underline">
           Home
         </Link>
         <span>/</span>

@@ -61,7 +61,7 @@ function ProgramCardGrid({ programs }: { programs: DegreeProgram[] }) {
               </div>
               <div>
                 <h2 className="text-base font-bold text-on-surface transition-colors hover:text-primary">
-                  <Link href={`/programs/${program.slug}`}>{program.title}</Link>
+                  <Link href={`/programs/${program.slug}`} prefetch={false}>{program.title}</Link>
                 </h2>
                 <p className="mt-0.5 text-xs text-on-surface-variant">{program.credential}</p>
               </div>
@@ -77,6 +77,7 @@ function ProgramCardGrid({ programs }: { programs: DegreeProgram[] }) {
             </span>
             <Link
               href={`/programs/${program.slug}`}
+              prefetch={false}
               className="flex items-center gap-1 font-semibold text-primary hover:underline"
             >
               Explore Map <ArrowRightIcon className="h-3.5 w-3.5" />

@@ -11,7 +11,7 @@ const badgeClassName =
 
 export function BrandBadge({ productName, href = "/", ariaLabel }: BrandBadgeProps) {
   return (
-    <Link href={href} className={badgeClassName} aria-label={ariaLabel}>
+    <Link href={href} prefetch={href === "/" ? false : undefined} className={badgeClassName} aria-label={ariaLabel}>
       <span className="font-[family-name:var(--font-headline)] text-lg font-bold leading-none text-primary">
         SNHU
       </span>
