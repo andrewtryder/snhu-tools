@@ -76,7 +76,12 @@ export default async function SubjectPage({ params }: { params: Promise<Params> 
         itemListElement: [
           { "@type": "ListItem", position: 1, name: "Home", item: siteUrl },
           { "@type": "ListItem", position: 2, name: "Transfers", item: `${siteUrl}/transfers` },
-          { "@type": "ListItem", position: 3, name: subjectValue },
+          {
+            "@type": "ListItem",
+            position: 3,
+            name: subjectValue,
+            item: canonicalPath(`/transfers/subjects/${subject}`, siteUrl),
+          },
         ],
       },
     ],

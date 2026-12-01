@@ -70,7 +70,12 @@ export default async function CourseTransferPage({ params }: { params: Promise<P
         itemListElement: [
           { "@type": "ListItem", position: 1, name: "Home", item: siteUrl },
           { "@type": "ListItem", position: 2, name: "Transfers", item: `${siteUrl}/transfers` },
-          { "@type": "ListItem", position: 3, name: normalizedCourse },
+          {
+            "@type": "ListItem",
+            position: 3,
+            name: normalizedCourse,
+            item: canonicalPath(transferCoursePath(normalizedCourse), siteUrl),
+          },
         ],
       },
     ],

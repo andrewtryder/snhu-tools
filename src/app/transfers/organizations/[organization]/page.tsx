@@ -76,7 +76,12 @@ export default async function OrganizationPage({ params }: { params: Promise<Par
         itemListElement: [
           { "@type": "ListItem", position: 1, name: "Home", item: siteUrl },
           { "@type": "ListItem", position: 2, name: "Transfers", item: `${siteUrl}/transfers` },
-          { "@type": "ListItem", position: 3, name: organizationValue },
+          {
+            "@type": "ListItem",
+            position: 3,
+            name: organizationValue,
+            item: canonicalPath(`/transfers/organizations/${organization}`, siteUrl),
+          },
         ],
       },
     ],
