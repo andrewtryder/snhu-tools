@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.7](https://github.com/andrewtryder/snhu-tools/compare/v0.6.6...v0.6.7) (2026-12-07)
+
+
+### Bug Fixes
+
+* **transfers:** add canonical item URL to breadcrumb JSON-LD ([37f23e4](https://github.com/andrewtryder/snhu-tools/commit/37f23e4a8b9cc9252765e5b4011a1be444ae2986))
+
 ## [0.6.6](https://github.com/andrewtryder/snhu-tools/compare/v0.6.5...v0.6.6) (2026-12-01)
 
 
