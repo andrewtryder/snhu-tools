@@ -92,6 +92,18 @@ describe("Observability & Secret Redaction Engine", () => {
       expect(shouldReportClientNotice(notice)).toBe(false);
     });
 
+    it("retains Failed to fetch when cloudfront.net appears only outside the hostname", () => {
+      const notice = {
+        name: "TypeError",
+        message: "UnhandledPromiseRejectionWarning: TypeError: Failed to fetch",
+        context: {
+          stack:
+            "TypeError: Failed to fetch\n    at https://evil.example/steal?host=telemetry.cloudfront.net.attacker.test",
+        },
+      };
+      expect(shouldReportClientNotice(notice)).toBe(true);
+    });
+
     it("retains legitimate application errors from regular user browsers", () => {
       const notice = {
         name: "TypeError",
