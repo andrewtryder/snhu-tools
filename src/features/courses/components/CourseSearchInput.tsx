@@ -312,8 +312,12 @@ export function CourseSearchInput({
             }
           }}
           onBlur={() => {
-            setIsFocused(false);
-            setIsOpen(false);
+            window.setTimeout(() => {
+              if (!containerRef.current?.contains(document.activeElement)) {
+                setIsFocused(false);
+                setIsOpen(false);
+              }
+            }, 0);
           }}
           onKeyDown={handleKeyDown}
           className={`w-full rounded-lg border border-outline-variant bg-surface-container-lowest pl-10 text-on-surface placeholder:text-on-surface-variant/60 shadow-xs transition-colors focus:border-primary focus:outline-hidden focus:ring-2 focus:ring-primary/20 ${

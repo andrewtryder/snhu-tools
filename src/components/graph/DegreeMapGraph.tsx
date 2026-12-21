@@ -496,6 +496,7 @@ function DegreeMapGraphInner({
             nodesDraggable={false}
             nodesConnectable={false}
             onlyRenderVisibleElements={!renderAllForExport}
+            minZoom={0.25}
             fitView
             fitViewOptions={{ padding: 0.14 }}
             attributionPosition="bottom-right"

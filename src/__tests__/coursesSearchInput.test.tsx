@@ -244,6 +244,40 @@ describe("CourseSearchInput component", () => {
       expect(onSubmit).not.toHaveBeenCalled();
     });
 
+    it("selects a suggestion after Enter on an ambiguous title search", async () => {
+      const onSubmit = vi.fn();
+      const onChange = vi.fn();
+      const matches = [
+        { catalog_course_id: "CS300", title: "Data Structures I" },
+        { catalog_course_id: "IT300", title: "Data Structures II" },
+      ];
+
+      vi.spyOn(globalThis, "fetch").mockResolvedValue({
+        ok: true,
+        json: async () => matches,
+      } as Response);
+
+      render(
+        <CourseSearchInput
+          value="Data Structures"
+          onChange={onChange}
+          onSubmit={onSubmit}
+          variant="inline"
+        />,
+      );
+
+      fireEvent.submit(screen.getByRole("combobox").closest("form")!);
+
+      const option = await screen.findByRole("option", { name: /CS300/ });
+      fireEvent.mouseDown(option);
+      fireEvent.click(option);
+
+      await waitFor(() => {
+        expect(onChange).toHaveBeenCalledWith("CS300");
+        expect(onSubmit).toHaveBeenCalledWith(["CS300"]);
+      });
+    });
+
     it("resolves a course title on submit via the search API", async () => {
       const onSubmit = vi.fn();
 
