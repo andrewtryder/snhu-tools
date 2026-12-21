@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.8.1](https://github.com/andrewtryder/snhu-tools/compare/v0.8.0...v0.8.1) (2026-12-21)
+
+
+### Bug Fixes
+
+* **snapshots:** checkout repo before gh pr checks in merge job ([737f72d](https://github.com/andrewtryder/snhu-tools/commit/737f72d32064da7702f8d814818c5fe4c47d1239))
+
 ## [0.8.0](https://github.com/andrewtryder/snhu-tools/compare/v0.7.0...v0.8.0) (2026-12-21)
 
 
