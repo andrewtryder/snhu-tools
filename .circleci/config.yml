@@ -65,6 +65,9 @@ jobs:
             VALIDATION_EXIT=$(cat /tmp/sync-results/validation-exit-code)
             SYNC_ACTION=$(node -e 'const fs=require("fs"); console.log(JSON.parse(fs.readFileSync("/tmp/sync-results/sync-output.json", "utf8")).action);')
             if [ "$SYNC_EXIT" -ne 0 ] || [ "$VALIDATION_EXIT" -ne 0 ] || [ "$SYNC_ACTION" = "error" ]; then exit 1; fi
+      - run:
+          name: Dispatch catalog snapshot export (GitHub Actions)
+          command: bash scripts/trigger-post-catalog-snapshot-export.sh circleci-program-sync
 
   sync-course-catalog:
     executor: node-executor

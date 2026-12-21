@@ -1113,11 +1113,9 @@ export function generatePrSummary(options: {
   }
   lines.push("");
 
-  lines.push("### Deployment & Review Instructions");
-  lines.push("1. Verify CI checks pass (TypeScript, ESLint, Actionlint, Vitest, and isolated production build with `POSTGRES_URL` unset).");
-  lines.push("2. Review the Vercel Preview deployment generated for this pull request.");
-  lines.push("3. Merge this pull request targeting `main`. Vercel will deploy the approved static snapshots to production.");
-  lines.push("4. **Rollback**: To rollback, revert this pull request or use Vercel instant rollback to the previous production deployment.");
+  lines.push("### Deployment");
+  lines.push("CI checks on this pull request are required. When they pass, **Weekly Snapshot Update** squash-merges this PR to `main` without manual review; Vercel then deploys the approved static snapshots to production.");
+  lines.push("**Rollback**: Revert this pull request or use Vercel instant rollback to the previous production deployment.");
   lines.push("");
   lines.push("---");
   lines.push("*Automated by `.github/workflows/weekly-snapshots.yml` with least-privilege credentials.*");

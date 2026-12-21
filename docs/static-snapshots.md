@@ -15,7 +15,7 @@ The production repository contains real, approved catalog snapshots (`fixture: f
    These jobs finish by approximately 06:00 UTC Sunday. **Upstream database ingestion does not automatically refresh the deployed website.**
 
 2. **Automated Weekly Snapshot PR Workflow (GitHub Actions)**:
-   Proposed schedule: **Monday ~07:00 UTC** (leaving a 25+ hour quiet window after Sunday ingestion).
+   Schedule: **Sunday ~06:30 UTC** (after CircleCI ingestion finishes) with a **Monday 07:00 UTC** backup run. CircleCI can also dispatch `post-catalog-sync` immediately after the Sunday program catalog sync succeeds.
    Workflow file: `.github/workflows/weekly-snapshots.yml`
    - Disabled by default. Requires explicit authorization via repository variable `ENABLE_WEEKLY_SNAPSHOT_WORKFLOW="true"` or manual `workflow_dispatch` with `confirm_execution: true`.
    - Connects using a dedicated, least-privilege, SELECT-only PostgreSQL credential (`READONLY_POSTGRES_URL`).
@@ -24,11 +24,10 @@ The production repository contains real, approved catalog snapshots (`fixture: f
    - Executes 10 data-integrity acceptance gates (manifest schema, SHA-256 checksums, 0 rejected source rows, exact canonical program inventory preservation, 7 CBE structures, strict shrinkage checks, secret scanning).
    - If no catalog changes exist, exits cleanly without opening or updating a PR.
    - If changes exist, promotes the reviewed stage in the runner checkout, runs quality checks (`npm run check`) and production build with `POSTGRES_URL` unset, commits to branch `automation/snapshot-update`, and creates/updates a pull request targeting `main`.
-   - **Never commits directly to `main`, auto-merges, or auto-deploys.**
+   - After CI checks pass on that pull request, the workflow **squash-merges** it to `main` automatically (no manual review). It never commits snapshot files directly to `main` outside that PR path.
 
-3. **Human Review and Production Deployment (Vercel)**:
-   - Engineering reviews the automated PR diff, domain counts, and Vercel preview deployment.
-   - Merging the approved pull request into `main` automatically triggers a standard Vercel production deployment.
+3. **Production Deployment (Vercel)**:
+   - Merging the snapshot pull request into `main` triggers a standard Vercel production deployment.
    - **Rollback Procedure**: If an issue is identified after deployment, recovery consists of reverting the snapshot pull request in Git or performing an instant deployment rollback in the Vercel dashboard to the previous production deployment.
 
 ## Required GitHub secrets and permissions
@@ -37,7 +36,9 @@ The production repository contains real, approved catalog snapshots (`fixture: f
 |---|---|---|---|
 | `ENABLE_WEEKLY_SNAPSHOT_WORKFLOW` | Repository Variable | Master kill-switch | Set to `"true"` to enable recurring automation; defaults to unset/disabled |
 | `READONLY_POSTGRES_URL` | Repository Secret | Read-only database export | PostgreSQL role with `CONNECT` and `SELECT` only on catalog, program, course, transfer, and sync-state tables. No `INSERT`, `UPDATE`, `DELETE`, `TRUNCATE`, or `ALTER`. |
-| `GITHUB_TOKEN` | Workflow Secret (Automatic) | Git branch and PR updates | `contents: write`, `pull-requests: write`. No administrative or workflow write access. |
+| `GITHUB_TOKEN` | Workflow Secret (Automatic) | Git branch, PR updates, and squash-merge after CI | `contents: write`, `pull-requests: write`. No administrative or workflow write access. |
+| `SNAPSHOT_DISPATCH_TOKEN` | Repository Secret (Optional) | When set, `repository_dispatch` `client_payload.token` must match (pair with CircleCI `SNAPSHOT_DISPATCH_PAYLOAD_TOKEN`) | Shared secret string; not a database URL. |
+| `GITHUB_SNAPSHOT_DISPATCH_TOKEN` | CircleCI context | PAT used by `scripts/trigger-post-catalog-snapshot-export.sh` to call the GitHub `dispatches` API | `repo` + workflow dispatch permissions; not stored in this repo. |
 
 ## Export commands
 

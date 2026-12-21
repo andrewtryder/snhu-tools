@@ -1078,7 +1078,7 @@ describe("Weekly Snapshot Workflow Integrity Gates", () => {
       expect(summary).toContain("✅ **manifestSchema**: PASSED");
       expect(summary).toContain("✅ **cbePrograms**: PASSED");
       expect(summary).toContain("✅ **secretScanning**: PASSED");
-      expect(summary).toContain("Verify CI checks pass");
+      expect(summary).toContain("squash-merges this PR to `main` without manual review");
       expect(summary).toContain("Rollback");
     });
   });

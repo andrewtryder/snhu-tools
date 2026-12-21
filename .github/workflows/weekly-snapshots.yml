@@ -1,10 +1,13 @@
 name: Weekly Snapshot Update
 
 on:
-  # Proposed schedule: Monday at 07:00 UTC (after Sunday 03:00, 04:00, 05:00 CircleCI syncs)
+  # After Sunday CircleCI sync window (~06:00 UTC) plus Monday backup if Sunday was missed
   # Disabled by default: guarded by ENABLE_WEEKLY_SNAPSHOT_WORKFLOW repository variable
   schedule:
+    - cron: "30 6 * * 0"
     - cron: "0 7 * * 1"
+  repository_dispatch:
+    types: [post-catalog-sync]
   workflow_dispatch:
     inputs:
       dry_run:
@@ -23,6 +26,7 @@ on:
 permissions:
   contents: write
   pull-requests: write
+  checks: read
 
 concurrency:
   group: weekly-snapshots
@@ -33,18 +37,36 @@ jobs:
     name: Generate & Verify Snapshot PR
     outputs:
       authorized: ${{ steps.check-auth.outputs.authorized }}
+      pr_number: ${{ steps.publish-pr.outputs.pr_number }}
+      publish_required: ${{ steps.detect-publish.outputs.publish_required }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
       - name: Check automation authorization
         id: check-auth
         run: |
+          AUTHORIZED=false
           if [ "${{ vars.ENABLE_WEEKLY_SNAPSHOT_WORKFLOW }}" = "true" ] || [ "${{ inputs.confirm_execution }}" = "true" ]; then
+            AUTHORIZED=true
+          fi
+          if [ "${{ github.event_name }}" = "repository_dispatch" ]; then
+            if [ "${{ secrets.SNAPSHOT_DISPATCH_TOKEN }}" != "" ]; then
+              if [ "${{ github.event.client_payload.token }}" = "${{ secrets.SNAPSHOT_DISPATCH_TOKEN }}" ]; then
+                AUTHORIZED=true
+              else
+                echo "::error::repository_dispatch rejected: SNAPSHOT_DISPATCH_TOKEN mismatch."
+                AUTHORIZED=false
+              fi
+            elif [ "${{ vars.ENABLE_WEEKLY_SNAPSHOT_WORKFLOW }}" = "true" ]; then
+              AUTHORIZED=true
+            fi
+          fi
+          if [ "$AUTHORIZED" = "true" ]; then
             echo "authorized=true" >> "$GITHUB_OUTPUT"
             echo "Automation authorized."
           else
             echo "authorized=false" >> "$GITHUB_OUTPUT"
-            echo "::notice ::Automation disabled by default. Set repository variable ENABLE_WEEKLY_SNAPSHOT_WORKFLOW=true or confirm execution via workflow_dispatch."
+            echo "::notice ::Automation disabled. Set ENABLE_WEEKLY_SNAPSHOT_WORKFLOW=true, confirm workflow_dispatch, or dispatch post-catalog-sync with a valid SNAPSHOT_DISPATCH_TOKEN."
           fi
 
       - name: Check out main branch
@@ -96,8 +118,20 @@ jobs:
             --max-shrinkage-percent "$MAX_SHRINK" \
             $FLAGS
 
+      - name: Detect publishable snapshot output
+        id: detect-publish
+        if: steps.check-auth.outputs.authorized == 'true'
+        run: |
+          SUMMARY="$RUNNER_TEMP/snhu-snapshot-update/.snapshot-pr-summary.md"
+          if [ -s "$SUMMARY" ]; then
+            echo "publish_required=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "publish_required=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::No catalog changes or verification publish required; skipping PR and merge."
+          fi
+
       - name: Run isolated quality checks and production build
-        if: steps.check-auth.outputs.authorized == 'true' && inputs.dry_run != true
+        if: steps.check-auth.outputs.authorized == 'true' && inputs.dry_run != true && steps.detect-publish.outputs.publish_required == 'true'
         env:
           ALLOW_FIXTURE_SNAPSHOTS: "false"
           POSTGRES_URL: ""
@@ -119,9 +153,10 @@ jobs:
           npm run build
 
       - name: Create or update pull request
-        if: steps.check-auth.outputs.authorized == 'true' && inputs.dry_run != true
+        id: publish-pr
+        if: steps.check-auth.outputs.authorized == 'true' && inputs.dry_run != true && steps.detect-publish.outputs.publish_required == 'true'
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           SUMMARY="$RUNNER_TEMP/snhu-snapshot-update/.snapshot-pr-summary.md"
           if [ ! -s "$SUMMARY" ]; then
@@ -151,6 +186,7 @@ jobs:
             echo "Updating existing PR #$EXISTING_PR..."
             git push --force-with-lease origin "$BRANCH"
             gh pr edit "$EXISTING_PR" --title "$TITLE" --body-file "$SUMMARY"
+            PR_NUM="$EXISTING_PR"
           else
             echo "Opening new PR..."
             git push -u origin "$BRANCH"
@@ -160,13 +196,42 @@ jobs:
               --title "$TITLE" \
               --body-file "$SUMMARY" \
               --label "snapshots,automated-pr"
+            PR_NUM=$(gh pr list --head "$BRANCH" --base main --json number --jq '.[0].number')
           fi
+          echo "pr_number=${PR_NUM}" >> "$GITHUB_OUTPUT"
+          echo "Opened or updated snapshot PR #${PR_NUM} for automated merge."
 
       - name: Clean up temporary snapshot artifacts
         if: always() && steps.check-auth.outputs.authorized == 'true'
         run: |
           npm run snapshot:clean
           rm -f "$RUNNER_TEMP/snhu-snapshot-update/.snapshot-pr-summary.md"
+
+  merge-snapshot-pr:
+    name: Squash-merge snapshot PR to main
+    needs: snapshot-update
+    if: >-
+      needs.snapshot-update.result == 'success' &&
+      needs.snapshot-update.outputs.authorized == 'true' &&
+      needs.snapshot-update.outputs.publish_required == 'true' &&
+      needs.snapshot-update.outputs.pr_number != '' &&
+      github.event.inputs.dry_run != true
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: write
+      pull-requests: write
+      checks: read
+    steps:
+      - name: Wait for CI checks and squash-merge
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          PR="${{ needs.snapshot-update.outputs.pr_number }}"
+          echo "Waiting for required checks on PR #${PR}..."
+          gh pr checks "$PR" --watch --interval 30
+          gh pr merge "$PR" --squash --delete-branch
+          echo "Merged snapshot PR #${PR} to main; Vercel production deploy will follow."
 
   notify-on-failure:
     name: Snapshot workflow failure notice
