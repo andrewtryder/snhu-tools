@@ -10,9 +10,11 @@ import {
   Background,
   useNodesState,
   useEdgesState,
+  useNodesInitialized,
   useReactFlow,
   type Node,
   type Edge,
+  NodeTypes,
 } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
 import { CourseNodeData, PrerequisiteEdgeData, GroupCategory } from "@/types/program";
@@ -48,7 +50,7 @@ const GraphImagePreviewDialog = dynamic(
   () => import("./GraphImagePreviewDialog").then((mod) => mod.GraphImagePreviewDialog),
 );
 
-const nodeTypes = {
+const nodeTypes: NodeTypes = {
   courseNode: CustomCourseNode,
   requirementRuleNode: RequirementRuleNode,
   informationalNode: InformationalNode,
@@ -63,6 +65,10 @@ export interface DegreeMapGraphProps {
   sourceName?: string;
   onToggleListView?: () => void;
   className?: string;
+  courseDescriptions?: Record<string, string>;
+  focusNodeId?: string | null;
+  onFocusNodeHandled?: () => void;
+  onRequestFocusCourse?: (code: string) => void;
 }
 
 function DegreeMapGraphInner({
@@ -73,6 +79,10 @@ function DegreeMapGraphInner({
   sourceName = "SNHU Academic Catalog",
   onToggleListView,
   className = DEGREE_MAP_CANVAS_HEIGHT_CLASS,
+  courseDescriptions = {},
+  focusNodeId,
+  onFocusNodeHandled,
+  onRequestFocusCourse,
 }: DegreeMapGraphProps) {
   const [selectedGroup, setSelectedGroup] = useState<GroupCategory | "all">("all");
   const [graphMode, setGraphMode] = useState<GraphLayoutMode>("dependencies");
@@ -87,9 +97,11 @@ function DegreeMapGraphInner({
   const [previewHeight, setPreviewHeight] = useState<number | undefined>();
   const [previewError, setPreviewError] = useState<string | null>(null);
   const [viewportWidth, setViewportWidth] = useState(1200);
+  const [hoveredNodeId, setHoveredNodeId] = useState<string | null>(null);
 
   const flowContainerRef = useRef<HTMLElement | null>(null);
   const { getNodes, fitView } = useReactFlow();
+  const nodesInitialized = useNodesInitialized();
 
   const fullGraph = useMemo(() => buildDegreeGraph(nodesData, edgesData), [nodesData, edgesData]);
 
@@ -141,18 +153,43 @@ function DegreeMapGraphInner({
   }, [layoutResult, setNodes, setEdges]);
 
   useEffect(() => {
+    if (!nodesInitialized) return;
     const frame = requestAnimationFrame(() => {
-      fitView({ padding: 0.25, duration: 200 });
+      fitView({ padding: 0.14, duration: 200 });
     });
     return () => cancelAnimationFrame(frame);
-  }, [layoutKey, fitView]);
+  }, [layoutKey, fitView, nodesInitialized]);
+
+  useEffect(() => {
+    if (!focusNodeId) return;
+    const frame = requestAnimationFrame(() => {
+      fitView({ nodes: [{ id: focusNodeId }], padding: 0.35, duration: 250 });
+      const course = nodesData.find((c) => c.id === focusNodeId);
+      if (course) setSelectedCourse(course);
+      onFocusNodeHandled?.();
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [focusNodeId, fitView, nodesData, onFocusNodeHandled]);
 
   const startingSet = useMemo(() => new Set(fullGraph.insights.startingCourses), [fullGraph]);
   const criticalSet = useMemo(() => new Set(fullGraph.insights.criticalCourses), [fullGraph]);
 
+  const neighborNodeIds = useMemo(() => {
+    if (!hoveredNodeId) return null;
+    const ids = new Set<string>([hoveredNodeId]);
+    for (const edge of edges) {
+      if (edge.source === hoveredNodeId) ids.add(edge.target);
+      if (edge.target === hoveredNodeId) ids.add(edge.source);
+    }
+    return ids;
+  }, [hoveredNodeId, edges]);
+
   const processedNodes = useMemo(() => {
     return nodes.map((node) => {
-      if (node.type !== "courseNode") return node;
+      const dimmed = neighborNodeIds !== null && !neighborNodeIds.has(node.id);
+      if (node.type !== "courseNode") {
+        return dimmed ? { ...node, style: { ...node.style, opacity: 0.35 } } : node;
+      }
       const course = node.data as unknown as CourseNodeData;
 
       let isHighlighted = false;
@@ -160,17 +197,35 @@ function DegreeMapGraphInner({
         isHighlighted = true;
       } else if (highlightMode === "critical" && criticalSet.has(course.code)) {
         isHighlighted = true;
+      } else if (neighborNodeIds?.has(node.id)) {
+        isHighlighted = true;
       }
 
       return {
         ...node,
+        style: { ...node.style, opacity: dimmed ? 0.35 : 1 },
         data: {
           ...node.data,
           isHighlighted,
         },
       };
     });
-  }, [nodes, highlightMode, startingSet, criticalSet]);
+  }, [nodes, highlightMode, startingSet, criticalSet, neighborNodeIds]);
+
+  const processedEdges = useMemo(() => {
+    if (!neighborNodeIds) return edges;
+    return edges.map((edge) => {
+      const connected =
+        neighborNodeIds.has(edge.source) && neighborNodeIds.has(edge.target);
+      return {
+        ...edge,
+        style: {
+          ...edge.style,
+          opacity: connected ? 1 : 0.15,
+        },
+      };
+    });
+  }, [edges, neighborNodeIds]);
 
   const onNodeClick = useCallback(
     (_: React.MouseEvent, node: Node) => {
@@ -341,19 +396,21 @@ function DegreeMapGraphInner({
             >
               <SparklesIcon className="h-3 w-3" /> Starting ({fullGraph.insights.startingCourses.length})
             </button>
-            <button
-              type="button"
-              aria-pressed={highlightMode === "critical"}
-              onClick={() => setHighlightMode(highlightMode === "critical" ? "none" : "critical")}
-              className={`inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium transition-colors ${
-                highlightMode === "critical"
-                  ? "bg-secondary text-on-secondary"
-                  : "bg-surface-container text-on-surface-variant hover:bg-surface-container-high"
-              }`}
-              title="Highlight critical path courses with multiple downstream dependencies"
-            >
-              <ZapIcon className="h-3 w-3" /> Critical ({fullGraph.insights.criticalCourses.length})
-            </button>
+            {fullGraph.insights.criticalCourses.length > 0 && (
+              <button
+                type="button"
+                aria-pressed={highlightMode === "critical"}
+                onClick={() => setHighlightMode(highlightMode === "critical" ? "none" : "critical")}
+                className={`inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium transition-colors ${
+                  highlightMode === "critical"
+                    ? "bg-secondary text-on-secondary"
+                    : "bg-surface-container text-on-surface-variant hover:bg-surface-container-high"
+                }`}
+                title="Highlight critical path courses with multiple downstream dependencies"
+              >
+                <ZapIcon className="h-3 w-3" /> Critical ({fullGraph.insights.criticalCourses.length})
+              </button>
+            )}
           </div>
         </div>
 
@@ -390,6 +447,36 @@ function DegreeMapGraphInner({
         </div>
       </div>
 
+      <div
+        data-export-exclude="true"
+        className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg border border-surface-variant bg-surface-container-low px-3 py-2 text-xs text-on-surface-variant"
+        aria-hidden="true"
+      >
+        <div className="flex flex-wrap items-center gap-3 font-medium text-on-surface">
+          <span className="flex items-center gap-1">
+            <span className="h-3 w-3 rounded-xs border border-[#003087] bg-[#dbe1ff]" /> GenEd
+          </span>
+          <span className="flex items-center gap-1">
+            <span className="h-3 w-3 rounded-xs border border-[#004112] bg-[#e8f5e9]" /> Core
+          </span>
+          <span className="flex items-center gap-1">
+            <span className="h-3 w-3 rounded-xs border border-[#7e22ce] bg-[#f3e8ff]" /> Major
+          </span>
+          <span className="flex items-center gap-1">
+            <span className="h-3 w-3 rounded-xs border border-[#d97706] bg-[#fef3c7]" /> Elective
+          </span>
+        </div>
+        <span className="hidden h-3 w-px bg-outline-variant sm:inline-block" />
+        <div className="flex flex-wrap items-center gap-3">
+          <span className="flex items-center gap-1">
+            <span className="h-0.5 w-4 bg-outline" /> Prerequisite
+          </span>
+          <span className="flex items-center gap-1">
+            <span className="h-0.5 w-4 border-b-2 border-dashed border-[#2c6cf0]" /> Corequisite
+          </span>
+        </div>
+      </div>
+
       <div className={`flex min-h-0 ${graphHeightClass}`}>
         <section
           ref={flowContainerRef}
@@ -399,51 +486,25 @@ function DegreeMapGraphInner({
         >
           <ReactFlow
             nodes={processedNodes}
-            edges={edges}
+            edges={processedEdges}
             onNodesChange={onNodesChange}
             onEdgesChange={onEdgesChange}
             nodeTypes={nodeTypes}
             onNodeClick={onNodeClick}
+            onNodeMouseEnter={(_, node) => setHoveredNodeId(node.id)}
+            onNodeMouseLeave={() => setHoveredNodeId(null)}
             nodesDraggable={false}
             nodesConnectable={false}
             onlyRenderVisibleElements={!renderAllForExport}
+            minZoom={0.25}
             fitView
-            fitViewOptions={{ padding: 0.25 }}
+            fitViewOptions={{ padding: 0.14 }}
             attributionPosition="bottom-right"
             className="bg-surface-container-lowest"
           >
             <Background color="#e4e2e1" gap={20} size={1} />
             <Controls className="!border-surface-variant !bg-surface-container-lowest !shadow-md" />
           </ReactFlow>
-
-          <div
-            data-export-exclude="true"
-            className="pointer-events-none absolute bottom-4 left-4 z-10 flex flex-col gap-1.5 rounded-lg border border-surface-variant bg-surface-container-lowest/90 p-3 text-xs shadow-md backdrop-blur-xs sm:flex-row sm:items-center sm:gap-4"
-          >
-            <div className="flex items-center gap-3 font-medium">
-              <span className="flex items-center gap-1">
-                <span className="h-3 w-3 rounded-xs border border-[#003087] bg-[#dbe1ff]" /> GenEd
-              </span>
-              <span className="flex items-center gap-1">
-                <span className="h-3 w-3 rounded-xs border border-[#004112] bg-[#e8f5e9]" /> Core
-              </span>
-              <span className="flex items-center gap-1">
-                <span className="h-3 w-3 rounded-xs border border-[#7e22ce] bg-[#f3e8ff]" /> Major
-              </span>
-              <span className="flex items-center gap-1">
-                <span className="h-3 w-3 rounded-xs border border-[#d97706] bg-[#fef3c7]" /> Elective
-              </span>
-            </div>
-            <div className="hidden h-3 w-px bg-outline-variant sm:block" />
-            <div className="flex items-center gap-3 text-[11px] text-on-surface-variant">
-              <span className="flex items-center gap-1">
-                <span className="h-0.5 w-4 bg-outline" /> Prerequisite
-              </span>
-              <span className="flex items-center gap-1">
-                <span className="h-0.5 w-4 border-b-2 border-dashed border-[#2c6cf0]" /> Corequisite
-              </span>
-            </div>
-          </div>
         </section>
       </div>
 
@@ -452,6 +513,8 @@ function DegreeMapGraphInner({
           course={selectedCourse}
           onClose={() => setSelectedCourse(null)}
           allCourses={nodesData}
+          courseDescriptions={courseDescriptions}
+          onFocusCourse={onRequestFocusCourse}
         />
       ) : null}
 

@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { AppHeader } from "@/components/AppHeader";
 import { AppFooter } from "@/components/AppFooter";
 import { CourseExplorerShell } from "@/features/courses/components/CourseExplorerShell";
+import { CourseCatalogDirectory } from "@/features/courses/components/CourseCatalogDirectory";
 import { getAllCourseSummaries, type CourseSummary } from "@/features/courses/lib/courses";
 import { getSiteUrl } from "@/lib/siteUrl";
+import { getCatalogLastUpdated } from "@/lib/serverData";
+import { getPublishedSnapshotVerifiedAt } from "@/lib/staticSnapshots";
 
 import { serializeJsonLd } from "@/lib/safeJsonLd";
 
@@ -99,7 +101,11 @@ function groupCoursesBySubject(summaries: CourseSummary[]): CourseGroup[] {
 }
 
 export default async function CoursesPage() {
-  const summaries = await getAllCourseSummaries();
+  const [summaries, lastUpdated, snapshotVerifiedAt] = await Promise.all([
+    getAllCourseSummaries(),
+    getCatalogLastUpdated(),
+    getPublishedSnapshotVerifiedAt(),
+  ]);
   const groups = groupCoursesBySubject(summaries);
   const siteUrl = getSiteUrl();
 
@@ -171,54 +177,11 @@ export default async function CoursesPage() {
             )}
           </div>
 
-          {groups.length === 0 ? (
-            <div className="rounded-xl border border-dashed border-outline-variant bg-surface-container-low p-8 text-center">
-              <p className="text-sm text-on-surface-variant">
-                Course listings are temporarily unavailable. Please try again later.
-              </p>
-            </div>
-          ) : (
-            <div className="space-y-6">
-              {groups.map(({ subject, courses }) => (
-                <section
-                  key={subject}
-                  aria-labelledby={`subject-${subject}`}
-                  className="rounded-xl border border-surface-variant/80 bg-surface-container-low p-5 shadow-2xs"
-                >
-                  <h3
-                    id={`subject-${subject}`}
-                    className="mb-4 font-heading text-lg font-bold text-on-surface flex items-center gap-2"
-                  >
-                    <span>{subject}</span>
-                    <span className="text-xs font-normal text-on-surface-variant bg-surface-container px-2 py-0.5 rounded-full">
-                      {courses.length} {courses.length === 1 ? "course" : "courses"}
-                    </span>
-                  </h3>
-                  <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
-                    {courses.map((course) => (
-                      <Link
-                        key={course.catalog_course_id}
-                        href={`/courses/${course.catalog_course_id}`}
-                        prefetch={false}
-                        className="rounded-md border border-surface-variant/40 bg-surface-container-lowest p-2.5 text-xs font-medium text-primary transition-all hover:border-primary/50 hover:bg-surface-container-high hover:shadow-2xs focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary"
-                      >
-                        <span className="font-bold text-primary">{course.catalog_course_id}</span>
-                        {course.title && (
-                          <span className="block truncate text-on-surface-variant mt-0.5 font-normal">
-                            {course.title}
-                          </span>
-                        )}
-                      </Link>
-                    ))}
-                  </div>
-                </section>
-              ))}
-            </div>
-          )}
+          <CourseCatalogDirectory groups={groups} />
         </section>
       </main>
 
-      <AppFooter />
+      <AppFooter lastUpdated={lastUpdated} snapshotVerifiedAt={snapshotVerifiedAt} />
     </div>
   );
 }

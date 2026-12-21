@@ -5,7 +5,7 @@ import Link from "next/link";
 import { CourseNodeData } from "@/types/program";
 import { Dialog } from "@/components/ui/Dialog";
 import { Badge } from "@/components/ui/Badge";
-import { coursePath } from "@/lib/courseCode";
+import { coursePath, isValidCourseId, normalizeCourseId } from "@/lib/courseCode";
 import { transferCoursePath } from "@/features/transfers/lib/slug";
 import {
   BookOpenIcon,
@@ -18,12 +18,66 @@ export interface CourseDetailDrawerProps {
   course: CourseNodeData | null;
   onClose: () => void;
   allCourses?: CourseNodeData[];
+  courseDescriptions?: Record<string, string>;
+  onFocusCourse?: (code: string) => void;
 }
 
-export function CourseDetailDrawer({ course, onClose, allCourses = [] }: CourseDetailDrawerProps) {
+function resolveDescription(
+  course: CourseNodeData,
+  courseDescriptions: Record<string, string>,
+): string | null {
+  if (course.description?.trim()) return course.description.trim();
+  const key = normalizeCourseId(course.code).toUpperCase();
+  const fromCatalog = courseDescriptions[key];
+  return fromCatalog?.trim() || null;
+}
+
+function RelatedCourseRow({
+  req,
+  onMap,
+}: {
+  req: CourseNodeData;
+  onMap?: (code: string) => void;
+}) {
+  const onMapClick = onMap
+    ? (event: React.MouseEvent) => {
+        event.preventDefault();
+        onMap(req.code);
+      }
+    : undefined;
+
+  return (
+    <li className="flex items-center justify-between gap-2 rounded-lg border border-surface-variant bg-surface-container-low p-2.5 text-xs">
+      {onMap ? (
+        <button
+          type="button"
+          onClick={onMapClick}
+          className="font-bold text-primary text-left hover:underline focus-visible:outline-2 focus-visible:outline-primary"
+        >
+          {req.code}
+        </button>
+      ) : (
+        <Link href={coursePath(req.code)} className="font-bold text-primary hover:underline">
+          {req.code}
+        </Link>
+      )}
+      <span className="text-on-surface truncate">{req.title}</span>
+    </li>
+  );
+}
+
+export function CourseDetailDrawer({
+  course,
+  onClose,
+  allCourses = [],
+  courseDescriptions = {},
+  onFocusCourse,
+}: CourseDetailDrawerProps) {
   if (!course) return null;
 
-  const coursesUrl = course.code.trim() ? coursePath(course.code) : null;
+  const coursesUrl = course.code.trim() && isValidCourseId(normalizeCourseId(course.code))
+    ? coursePath(course.code)
+    : null;
   const transferUrl = course.code.trim() ? transferCoursePath(course.code) : null;
 
   const prereqCourses = (course.prerequisites || [])
@@ -37,12 +91,21 @@ export function CourseDetailDrawer({ course, onClose, allCourses = [] }: CourseD
     (c) => (c.prerequisites || []).includes(course.id) || (c.prerequisites || []).includes(course.code),
   );
 
+  const description = resolveDescription(course, courseDescriptions);
+  const creditsLabel =
+    course.credits == null ? "Credits not specified" : `${course.credits} Credits`;
+
+  const focusOrLink = (related: CourseNodeData) => {
+    const onMap = allCourses.some((c) => c.id === related.id) ? onFocusCourse : undefined;
+    return <RelatedCourseRow key={related.id} req={related} onMap={onMap} />;
+  };
+
   return (
     <Dialog
       isOpen={Boolean(course)}
       onClose={onClose}
       title={`${course.code}: ${course.title}`}
-      description={`${course.credits == null ? "Credits not specified" : `${course.credits} Credits`}`}
+      description={creditsLabel}
       maxWidth="md"
     >
       <div className="space-y-6">
@@ -53,9 +116,6 @@ export function CourseDetailDrawer({ course, onClose, allCourses = [] }: CourseD
             {course.resolutionStatus && course.resolutionStatus !== "resolved" && !course.isExternal && (
               <Badge variant="outline">Catalog details unavailable</Badge>
             )}
-            <Badge variant="neutral">
-              {course.credits == null ? "Credits not specified" : `${course.credits} Semester Credits`}
-            </Badge>
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
@@ -97,7 +157,7 @@ export function CourseDetailDrawer({ course, onClose, allCourses = [] }: CourseD
             <BookOpenIcon className="h-4 w-4" /> Course Description
           </h4>
           <p className="mt-2 text-sm leading-relaxed text-on-surface">
-            {course.description || "No official description available in catalog record."}
+            {description || "No official description available in catalog record."}
           </p>
         </div>
 
@@ -106,17 +166,7 @@ export function CourseDetailDrawer({ course, onClose, allCourses = [] }: CourseD
             <LayersIcon className="h-4 w-4" /> Direct Prerequisites ({prereqCourses.length})
           </h4>
           {prereqCourses.length > 0 ? (
-            <ul className="mt-2 space-y-2">
-              {prereqCourses.map((req) => (
-                <li
-                  key={req.id}
-                  className="flex items-center justify-between gap-2 rounded-lg border border-surface-variant bg-surface-container-low p-2.5 text-xs"
-                >
-                  <span className="font-bold text-primary">{req.code}</span>
-                  <span className="text-on-surface">{req.title}</span>
-                </li>
-              ))}
-            </ul>
+            <ul className="mt-2 space-y-2">{prereqCourses.map((req) => focusOrLink(req))}</ul>
           ) : (
             <p className="mt-1 text-xs italic text-on-surface-variant">
               {(course.resolutionStatus || "resolved") === "resolved"
@@ -131,17 +181,7 @@ export function CourseDetailDrawer({ course, onClose, allCourses = [] }: CourseD
             <ArrowRightLeftIcon className="h-4 w-4" /> Direct Corequisites ({coreqCourses.length})
           </h4>
           {coreqCourses.length > 0 ? (
-            <ul className="mt-2 space-y-2">
-              {coreqCourses.map((req) => (
-                <li
-                  key={req.id}
-                  className="flex items-center justify-between gap-2 rounded-lg border border-surface-variant bg-surface-container-low p-2.5 text-xs"
-                >
-                  <span className="font-bold text-primary">{req.code}</span>
-                  <span className="text-on-surface">{req.title}</span>
-                </li>
-              ))}
-            </ul>
+            <ul className="mt-2 space-y-2">{coreqCourses.map((req) => focusOrLink(req))}</ul>
           ) : (
             <p className="mt-1 text-xs italic text-on-surface-variant">No catalog corequisite links were identified.</p>
           )}
@@ -152,17 +192,7 @@ export function CourseDetailDrawer({ course, onClose, allCourses = [] }: CourseD
             <CheckCircle2Icon className="h-4 w-4 text-tertiary" /> Downstream Dependents ({unlockedCourses.length})
           </h4>
           {unlockedCourses.length > 0 ? (
-            <ul className="mt-2 space-y-2">
-              {unlockedCourses.map((next) => (
-                <li
-                  key={next.id}
-                  className="flex items-center justify-between gap-2 rounded-lg border border-surface-variant bg-surface-container-low p-2.5 text-xs"
-                >
-                  <span className="font-bold text-primary">{next.code}</span>
-                  <span className="text-on-surface">{next.title}</span>
-                </li>
-              ))}
-            </ul>
+            <ul className="mt-2 space-y-2">{unlockedCourses.map((next) => focusOrLink(next))}</ul>
           ) : (
             <p className="mt-1 text-xs italic text-on-surface-variant">
               Does not act as a prerequisite for downstream core courses in this degree map.

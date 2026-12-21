@@ -11,6 +11,12 @@ describe("searchCourses static snapshot contract", () => {
       expect(coursePath(result[0].catalog_course_id)).toBe("/courses/CS210");
     }
   });
+  it("normalizes CS-300 style course code variants identically", async () => {
+    for (const query of ["CS300", "CS 300", "CS-300"]) {
+      const result = await searchCourses(query);
+      expect(result[0]?.catalog_course_id).toBe("CS300");
+    }
+  });
   it("matches titles and applies limits", async () => {
     expect((await searchCourses("scripting")).some((c) => c.catalog_course_id === "IT140")).toBe(true);
     expect(await searchCourses("", { limit: 1 })).toEqual([]);

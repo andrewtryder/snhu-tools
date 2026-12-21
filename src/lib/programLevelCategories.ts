@@ -4,16 +4,20 @@ export type ProgramLevelCategory =
   | "associate"
   | "bachelor"
   | "graduate"
+  | "doctoral"
   | "certificate"
+  | "minor"
   | "other";
 
 export type ProgramLevelPathCategory = Exclude<ProgramLevelCategory, "other">;
 
 export const PROGRAM_LEVEL_FILTERS = [
   { value: "associate", label: "Associate" },
-  { value: "bachelor", label: "Bachelor’s (BA & BS)" },
-  { value: "graduate", label: "Graduate (MA/MS)" },
-  { value: "certificate", label: "Certificate" },
+  { value: "bachelor", label: "Bachelor’s" },
+  { value: "graduate", label: "Master’s" },
+  { value: "doctoral", label: "Doctoral" },
+  { value: "certificate", label: "Certificates" },
+  { value: "minor", label: "Minors" },
 ] as const;
 
 export const PROGRAM_LEVEL_PATHS = [
@@ -66,6 +70,18 @@ export function getProgramLevelCategory({ credential, degreeLevel }: ProgramLeve
   const normalizedCredential = credential.toLowerCase();
   const normalizedLevel = (degreeLevel || "").toLowerCase();
 
+  if (normalizedCredential.includes("minor") && !normalizedCredential.includes("examination")) {
+    return "minor";
+  }
+  if (
+    normalizedCredential.includes("doctoral") ||
+    normalizedCredential.includes("doctor of") ||
+    /\bphd\b/.test(normalizedCredential) ||
+    normalizedCredential.includes("edd") ||
+    normalizedCredential.includes("ed.d")
+  ) {
+    return "doctoral";
+  }
   if (normalizedCredential.includes("certificate") || normalizedLevel.includes("certificate")) {
     return "certificate";
   }
@@ -89,7 +105,7 @@ export function getProgramLevelCategory({ credential, degreeLevel }: ProgramLeve
     normalizedLevel === "ms" ||
     normalizedLevel === "mba" ||
     normalizedCredential.includes("master") ||
-    normalizedCredential.includes("graduate")
+    (normalizedCredential.includes("graduate") && !normalizedCredential.includes("graduate certificate"))
   ) {
     return "graduate";
   }
@@ -116,7 +132,7 @@ export function getPathForCategory(category: ProgramLevelPathCategory): ProgramL
 }
 
 export function getProgramLevelHref(level: ProgramLevelCategory | "all"): string {
-  if (level === "all" || level === "other") return "/programs";
+  if (level === "all" || level === "other" || level === "doctoral" || level === "minor") return "/programs";
   return `/programs/${getPathForCategory(level)}`;
 }
 

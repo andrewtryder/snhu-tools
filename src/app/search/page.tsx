@@ -4,6 +4,8 @@ import { AppHeader } from "@/components/AppHeader";
 import { AppFooter } from "@/components/AppFooter";
 import { searchAll } from "@/lib/search/globalSearch";
 import { BookOpen, GraduationCap, ArrowRightLeft, Search, AlertCircle } from "lucide-react";
+import { getCatalogLastUpdated } from "@/lib/serverData";
+import { getPublishedSnapshotVerifiedAt } from "@/lib/staticSnapshots";
 
 export const dynamic = "force-dynamic";
 
@@ -29,9 +31,15 @@ export async function generateMetadata({ searchParams }: SearchPageProps): Promi
 export default async function SearchPage({ searchParams }: SearchPageProps) {
   const { q } = await searchParams;
   const query = q?.trim() ?? "";
-
   const isShortQuery = query.length < 2;
-  const searchData = isShortQuery ? null : await searchAll(query, { limit: 15 });
+
+  const [searchData, lastUpdated, snapshotVerifiedAt] = await Promise.all([
+    (async () => {
+      return isShortQuery ? null : await searchAll(query, { limit: 15 });
+    })(),
+    getCatalogLastUpdated(),
+    getPublishedSnapshotVerifiedAt(),
+  ]);
 
   const hasAnyResults =
     searchData &&
@@ -215,7 +223,7 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
         </div>
       </main>
 
-      <AppFooter />
+      <AppFooter lastUpdated={lastUpdated} snapshotVerifiedAt={snapshotVerifiedAt} />
     </div>
   );
 }

@@ -1,4 +1,5 @@
 import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import CoursesPage, { metadata as coursesMetadata } from "@/app/courses/page";
 import CourseDetailPage, { generateMetadata as generateCourseMetadata } from "@/app/courses/[id]/page";
@@ -60,6 +61,25 @@ vi.mock("@/features/courses/lib/courses", () => ({
   getCourseDetailPageData: getCourseDetailPageDataMock,
 }));
 
+const searchTransferCoursesMock = vi.fn();
+
+vi.mock("@/features/transfers/lib/searchTransferCourses", () => ({
+  searchTransferCourses: (...args: unknown[]) => searchTransferCoursesMock(...args),
+}));
+
+vi.mock("@/lib/serverData", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/lib/serverData")>();
+  return {
+    ...actual,
+    getCatalogLastUpdated: vi.fn(async () => "2025-01-01"),
+    getProgramsContainingCourse: vi.fn(async () => []),
+  };
+});
+
+vi.mock("@/lib/staticSnapshots", () => ({
+  getPublishedSnapshotVerifiedAt: vi.fn(async () => "2025-01-01"),
+}));
+
 vi.mock("@xyflow/react", async () => {
   const actual = await vi.importActual<typeof import("@xyflow/react")>("@xyflow/react");
   return {
@@ -73,6 +93,7 @@ vi.mock("@xyflow/react", async () => {
 describe("Courses Pages", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    searchTransferCoursesMock.mockResolvedValue([]);
   });
 
   describe("/courses hub route", () => {
@@ -96,14 +117,15 @@ describe("Courses Pages", () => {
       ).toBeInTheDocument();
       expect(screen.getByRole("heading", { name: "Course Catalog Directory", level: 2 })).toBeInTheDocument();
 
-      // Grouped subject headings
-      const csHeading = screen.getAllByRole("heading", { level: 3 }).find(h => h.textContent?.includes("CS"));
-      expect(csHeading).toBeInTheDocument();
-      const itHeading = screen.getAllByRole("heading", { level: 3 }).find(h => h.textContent?.includes("IT"));
-      expect(itHeading).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: /CS.*2 courses/i })).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: /IT.*1 course/i })).toBeInTheDocument();
+
+      const user = userEvent.setup();
+      await user.click(screen.getByRole("button", { name: /CS.*2 courses/i }));
 
       const cs110Link = screen.getByRole("link", { name: /CS110/i });
       expect(cs110Link).toHaveAttribute("href", "/courses/CS110");
+      await user.click(screen.getByRole("button", { name: /IT.*1 course/i }));
       const it140Link = screen.getByRole("link", { name: /IT140/i });
       expect(it140Link).toHaveAttribute("href", "/courses/IT140");
     }, 15000);
@@ -191,6 +213,36 @@ describe("Courses Pages", () => {
         expect(script.innerHTML).not.toContain("<script>");
       }
       expect(scripts.some((s) => s.innerHTML.includes("\\u003c/script>"))).toBe(true);
+    });
+
+    it("uses singular copy for one mapped third-party option", async () => {
+      getCourseByIdMock.mockResolvedValueOnce(sampleCourse);
+      getCourseTreeMock.mockResolvedValueOnce(sampleTree);
+      getDirectPrerequisiteIdsMock.mockResolvedValueOnce(["CS260"]);
+      getDependentCourseIdsMock.mockResolvedValueOnce([]);
+      searchTransferCoursesMock.mockResolvedValueOnce([
+        { courseNumber: "CS300", optionCount: 1 },
+      ]);
+
+      const page = await CourseDetailPage({ params: Promise.resolve({ id: "cs300" }) });
+      render(page);
+
+      expect(screen.getByText(/1 mapped third-party option for CS300/i)).toBeInTheDocument();
+    });
+
+    it("uses plural copy for multiple mapped third-party options", async () => {
+      getCourseByIdMock.mockResolvedValueOnce(sampleCourse);
+      getCourseTreeMock.mockResolvedValueOnce(sampleTree);
+      getDirectPrerequisiteIdsMock.mockResolvedValueOnce(["CS260"]);
+      getDependentCourseIdsMock.mockResolvedValueOnce([]);
+      searchTransferCoursesMock.mockResolvedValueOnce([
+        { courseNumber: "CS300", optionCount: 2 },
+      ]);
+
+      const page = await CourseDetailPage({ params: Promise.resolve({ id: "cs300" }) });
+      render(page);
+
+      expect(screen.getByText(/2 mapped third-party options for CS300/i)).toBeInTheDocument();
     });
 
     it("calls notFound when course does not exist", async () => {

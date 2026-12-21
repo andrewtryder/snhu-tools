@@ -1,4 +1,4 @@
-import { render, screen, fireEvent, waitFor } from "@testing-library/react";
+import { render, screen, fireEvent, waitFor, cleanup } from "@testing-library/react";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { GlobalSearch } from "@/components/GlobalSearch";
 
@@ -175,6 +175,57 @@ describe("GlobalSearch Component", () => {
     fireEvent.keyDown(input, { key: "Escape" });
     expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
     expect(input).toHaveAttribute("aria-expanded", "false");
+  });
+
+  it("shows shortcut hint when unfocused and empty, and hides it when focused", () => {
+    render(<GlobalSearch />);
+    const input = screen.getByRole("combobox");
+
+    expect(screen.getByText(/Press/)).toBeInTheDocument();
+    expect(screen.getByText(/to focus search/i)).toBeInTheDocument();
+
+    fireEvent.focus(input);
+    expect(screen.queryByText(/to focus search/i)).not.toBeInTheDocument();
+
+    fireEvent.blur(input);
+    expect(screen.getByText(/to focus search/i)).toBeInTheDocument();
+  });
+
+  it("does not hijack / when focus is in another input or textarea", () => {
+    render(
+      <div>
+        <GlobalSearch />
+        <input aria-label="Other field" data-testid="other-input" />
+        <textarea aria-label="Notes" data-testid="notes" />
+      </div>,
+    );
+
+    const otherInput = screen.getByTestId("other-input");
+    const notes = screen.getByTestId("notes");
+
+    otherInput.focus();
+    fireEvent.keyDown(otherInput, { key: "/" });
+    expect(document.activeElement).toBe(otherInput);
+
+    notes.focus();
+    fireEvent.keyDown(notes, { key: "/" });
+    expect(document.activeElement).toBe(notes);
+
+    cleanup();
+    const onShortcutUnavailable = vi.fn();
+    render(<GlobalSearch onShortcutUnavailable={onShortcutUnavailable} />);
+    const hiddenInput = screen.getByRole("combobox", {
+      name: /Search SNHU programs, courses, and transfer options/i,
+    });
+
+    Object.defineProperty(hiddenInput, "offsetParent", {
+      configurable: true,
+      get: () => null,
+    });
+
+    fireEvent.keyDown(document, { key: "/", code: "Slash" });
+    expect(onShortcutUnavailable).toHaveBeenCalled();
+    expect(document.activeElement).not.toBe(hiddenInput);
   });
 
   it("shows graceful unavailable message when autocomplete fetch fails", async () => {

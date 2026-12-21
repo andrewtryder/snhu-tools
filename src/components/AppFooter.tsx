@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { GITHUB_REPO_URL } from "@/lib/site";
 
 export function formatCatalogLastUpdated(lastUpdated: Date | string | null): string {
   if (!lastUpdated) return "Not available";
@@ -16,13 +15,14 @@ export function formatCatalogLastUpdated(lastUpdated: Date | string | null): str
 }
 
 const linkClassName =
-  "text-on-surface-variant transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface-container-low rounded-sm";
+  "text-on-surface-variant transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface-container-low rounded-sm min-h-[44px] flex items-center px-2";
 
-export function AppFooter({ lastUpdated = null, snapshotVerifiedAt }: {
-  lastUpdated?: Date | string | null;
-  snapshotVerifiedAt?: Date | string | null;
+export function AppFooter({ lastUpdated, snapshotVerifiedAt }: {
+  lastUpdated: Date | string | null;
+  snapshotVerifiedAt: Date | string | null;
 }) {
   const formattedDate = formatCatalogLastUpdated(lastUpdated);
+  const formattedSnapshotDate = formatCatalogLastUpdated(snapshotVerifiedAt);
 
   return (
     <footer aria-label="Footer" className="mt-auto border-t border-surface-variant bg-surface-container-low">
@@ -30,9 +30,7 @@ export function AppFooter({ lastUpdated = null, snapshotVerifiedAt }: {
         <div className="grid grid-cols-1 items-start gap-4 md:grid-cols-3 md:items-center">
           <div className="space-y-1 text-center text-sm text-on-surface-variant md:text-left">
             <p><span className="font-bold text-on-surface">Program data last synced:</span> {formattedDate}</p>
-            {snapshotVerifiedAt !== undefined && (
-              <p><span className="font-bold text-on-surface">Published snapshot verified:</span> {formatCatalogLastUpdated(snapshotVerifiedAt)}</p>
-            )}
+            <p><span className="font-bold text-on-surface">Published snapshot verified:</span> {formattedSnapshotDate}</p>
           </div>
           <p className="text-center text-sm text-on-surface-variant">
             <span className="font-bold text-on-surface">Disclaimer:</span> Unofficial SNHU site. Data is
@@ -55,15 +53,6 @@ export function AppFooter({ lastUpdated = null, snapshotVerifiedAt }: {
             <Link href="/about" className={linkClassName}>
               About
             </Link>
-            <a
-              href={GITHUB_REPO_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={linkClassName}
-            >
-              Source Code
-              <span className="sr-only"> (opens in a new tab)</span>
-            </a>
           </nav>
         </div>
       </div>

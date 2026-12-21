@@ -1,7 +1,14 @@
 import { AppHeader } from "@/components/AppHeader";
 import { AppFooter } from "@/components/AppFooter";
+import { getCatalogLastUpdated } from "@/lib/serverData";
+import { getPublishedSnapshotVerifiedAt } from "@/lib/staticSnapshots";
 
-export default function TransfersLoading() {
+export default async function TransfersLoading() {
+  const [lastUpdated, snapshotVerifiedAt] = await Promise.all([
+    getCatalogLastUpdated(),
+    getPublishedSnapshotVerifiedAt(),
+  ]);
+
   return (
     <div className="flex min-h-screen flex-col bg-background">
       <AppHeader currentPage="transfers" />
@@ -22,7 +29,7 @@ export default function TransfersLoading() {
         </div>
       </main>
 
-      <AppFooter />
+      <AppFooter lastUpdated={lastUpdated} snapshotVerifiedAt={snapshotVerifiedAt} />
     </div>
   );
 }

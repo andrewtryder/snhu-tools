@@ -16,7 +16,7 @@ describe("public page simplification", () => {
   it("keeps the homepage title and removes promotional hero content and statistics", async () => {
     render(await HomePage());
 
-    expect(screen.getByRole("heading", { name: "SNHU Degree Map", level: 1 })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "SNHU Tools", level: 1 })).toBeInTheDocument();
     expect(screen.getByText(/Explore interactive prerequisite graphs/i)).toBeInTheDocument();
     for (const removedText of [
       "Unofficial SNHU Degree & Prerequisite Visualizer",
@@ -76,6 +76,8 @@ describe("public page simplification", () => {
       "certificate",
     );
     expect(getProgramLevelCategory({ credential: "Unclassified credential", degreeLevel: "Other" })).toBe("other");
+    expect(getProgramLevelCategory({ credential: "Minor", degreeLevel: "Other" })).toBe("minor");
+    expect(getProgramLevelCategory({ credential: "Doctoral (Research)", degreeLevel: "Other" })).toBe("doctoral");
 
     expect(
       filterProgramsByLevel(fixturePrograms, "bachelor").every(
@@ -89,8 +91,10 @@ describe("public page simplification", () => {
 
     expect(screen.getByRole("link", { name: "All" })).toHaveAttribute("href", "/programs");
     expect(screen.getByRole("link", { name: "Associate" })).toHaveAttribute("href", "/programs/associate");
-    expect(screen.getByRole("link", { name: "Bachelor’s (BA & BS)" })).toHaveAttribute("aria-current", "page");
-    expect(screen.getByRole("link", { name: "Graduate (MA/MS)" })).toHaveAttribute("href", "/programs/graduate");
-    expect(screen.getByRole("link", { name: "Certificate" })).toHaveAttribute("href", "/programs/certificates");
+    expect(screen.getByRole("link", { name: "Bachelor’s" })).toHaveAttribute("aria-current", "page");
+    expect(screen.getByRole("link", { name: "Master’s" })).toHaveAttribute("href", "/programs/graduate");
+    expect(screen.getByRole("link", { name: "Doctoral" })).toHaveAttribute("href", "/programs");
+    expect(screen.getByRole("link", { name: "Certificates" })).toHaveAttribute("href", "/programs/certificates");
+    expect(screen.getByRole("link", { name: "Minors" })).toHaveAttribute("href", "/programs");
   });
 });

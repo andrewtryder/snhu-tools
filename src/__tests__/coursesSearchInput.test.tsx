@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { render, screen, fireEvent, waitFor } from "@testing-library/react";
+import { render, screen, fireEvent, waitFor, within } from "@testing-library/react";
 import { CourseSearchInput } from "@/features/courses/components/CourseSearchInput";
 
 describe("CourseSearchInput component", () => {
@@ -24,7 +24,7 @@ describe("CourseSearchInput component", () => {
       );
 
       const input = screen.getByRole("combobox", {
-        name: "Search SNHU courses by course ID",
+        name: "Search SNHU courses by course ID, title, or keyword",
       });
       expect(input).toBeInTheDocument();
       expect(input).toHaveAttribute("aria-expanded", "false");
@@ -195,7 +195,7 @@ describe("CourseSearchInput component", () => {
       expect(onSubmit).toHaveBeenCalledWith(["CS300"]);
     });
 
-    it("supports submitting via the explicit Search button for inline variant", () => {
+    it("supports submitting via the explicit Search button for inline variant", async () => {
       const onSubmit = vi.fn();
 
       render(
@@ -211,7 +211,99 @@ describe("CourseSearchInput component", () => {
       expect(searchBtn).toBeEnabled();
 
       fireEvent.click(searchBtn);
-      expect(onSubmit).toHaveBeenCalledWith(["CS330", "CS350"]);
+      await waitFor(() => {
+        expect(onSubmit).toHaveBeenCalledWith(["CS330", "CS350"]);
+      });
+    });
+
+    it("keeps clickable suggestions when a title search matches multiple courses", async () => {
+      const onSubmit = vi.fn();
+      const matches = [
+        { catalog_course_id: "CS300", title: "Data Structures I" },
+        { catalog_course_id: "IT300", title: "Data Structures II" },
+      ];
+
+      vi.spyOn(globalThis, "fetch").mockResolvedValue({
+        ok: true,
+        json: async () => matches,
+      } as Response);
+
+      render(
+        <CourseSearchInput
+          value="Data Structures"
+          onChange={vi.fn()}
+          onSubmit={onSubmit}
+          variant="inline"
+        />,
+      );
+
+      fireEvent.submit(screen.getByRole("combobox").closest("form")!);
+
+      const listbox = await screen.findByRole("listbox");
+      expect(
+        within(listbox).getByText(/Multiple matches for "Data Structures"/),
+      ).toBeInTheDocument();
+      expect(within(listbox).getByRole("option", { name: /CS300/ })).toBeInTheDocument();
+      expect(within(listbox).getByRole("option", { name: /IT300/ })).toBeInTheDocument();
+      expect(onSubmit).not.toHaveBeenCalled();
+    });
+
+    it("selects a suggestion after Enter on an ambiguous title search", async () => {
+      const onSubmit = vi.fn();
+      const onChange = vi.fn();
+      const matches = [
+        { catalog_course_id: "CS300", title: "Data Structures I" },
+        { catalog_course_id: "IT300", title: "Data Structures II" },
+      ];
+
+      vi.spyOn(globalThis, "fetch").mockResolvedValue({
+        ok: true,
+        json: async () => matches,
+      } as Response);
+
+      render(
+        <CourseSearchInput
+          value="Data Structures"
+          onChange={onChange}
+          onSubmit={onSubmit}
+          variant="inline"
+        />,
+      );
+
+      fireEvent.submit(screen.getByRole("combobox").closest("form")!);
+
+      const option = await screen.findByRole("option", { name: /CS300/ });
+      fireEvent.mouseDown(option);
+      fireEvent.click(option);
+
+      await waitFor(() => {
+        expect(onChange).toHaveBeenCalledWith("CS300");
+        expect(onSubmit).toHaveBeenCalledWith(["CS300"]);
+      });
+    });
+
+    it("resolves a course title on submit via the search API", async () => {
+      const onSubmit = vi.fn();
+
+      vi.spyOn(globalThis, "fetch").mockResolvedValueOnce({
+        ok: true,
+        json: async () => [{ catalog_course_id: "CS300", title: "Data Structures" }],
+      } as Response);
+
+      render(
+        <CourseSearchInput
+          value="Data Structures"
+          onChange={vi.fn()}
+          onSubmit={onSubmit}
+          variant="inline"
+        />,
+      );
+
+      fireEvent.submit(screen.getByRole("combobox").closest("form")!);
+
+      await waitFor(() => {
+        expect(onSubmit).toHaveBeenCalledWith(["CS300"]);
+      });
     });
 
     it("disables search button when input is empty or loading", () => {

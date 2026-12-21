@@ -1,4 +1,6 @@
-import React from "react";
+"use client";
+
+import React, { useState, useMemo, useCallback } from "react";
 import Link from "next/link";
 import { Card } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
@@ -9,9 +11,10 @@ import {
   PROGRAM_LEVEL_PATHS,
   ProgramLevelCategory,
   ProgramLevelPath,
+  getProgramLevelCategory,
 } from "@/lib/programLevelCategories";
 import { DegreeProgram } from "@/types/program";
-import { GraduationCapIcon, ArrowRightIcon } from "lucide-react";
+import { GraduationCapIcon, ArrowRightIcon, SearchIcon, XIcon, FilterIcon } from "lucide-react";
 
 export function ProgramLevelFilterPills({ level }: { level: ProgramLevelCategory | "all" }) {
   return (
@@ -49,10 +52,12 @@ function ProgramCardGrid({ programs }: { programs: DegreeProgram[] }) {
   return (
     <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
       {programs.map((program) => (
-        <Card key={program.slug} hoverable className="flex flex-col justify-between space-y-4">
+        <Card key={program.slug} hoverable className="flex flex-col justify-between space-y-4 relative group">
           <div className="space-y-3">
             <div className="flex items-center gap-2">
-              <Badge variant="outline">{program.degreeLevel}</Badge>
+              <Badge variant="outline">
+                {getCredentialBadge(program.credential, program.degreeLevel, program.title)}
+              </Badge>
             </div>
 
             <div className="flex items-start gap-2.5">
@@ -61,7 +66,13 @@ function ProgramCardGrid({ programs }: { programs: DegreeProgram[] }) {
               </div>
               <div>
                 <h2 className="text-base font-bold text-on-surface transition-colors hover:text-primary">
-                  <Link href={`/programs/${program.slug}`} prefetch={false}>{program.title}</Link>
+                  <Link
+                    href={`/programs/${program.slug}`}
+                    prefetch={false}
+                    className="after:absolute after:inset-0"
+                  >
+                    {program.title}
+                  </Link>
                 </h2>
                 <p className="mt-0.5 text-xs text-on-surface-variant">{program.credential}</p>
               </div>
@@ -73,20 +84,110 @@ function ProgramCardGrid({ programs }: { programs: DegreeProgram[] }) {
           <div className="flex items-center justify-between border-t border-surface-variant pt-3 text-xs text-on-surface-variant">
             <span>
               {program.totalCredits == null ? "N/A Credits" : `${program.totalCredits} Credits`} •{" "}
-              {program.requiredCourseCount} Courses
+              {program.requiredCourseCount === 0
+                ? "Catalog summary only"
+                : `${program.requiredCourseCount} mapped core courses`}
             </span>
-            <Link
-              href={`/programs/${program.slug}`}
-              prefetch={false}
-              className="flex items-center gap-1 font-semibold text-primary hover:underline"
-            >
-              Explore Map <ArrowRightIcon className="h-3.5 w-3.5" />
-            </Link>
+            <span className="pointer-events-none flex items-center gap-1 font-semibold text-primary">
+              Explore Map <ArrowRightIcon className="h-3.5 w-3.5" aria-hidden="true" />
+            </span>
           </div>
         </Card>
       ))}
     </div>
   );
+}
+
+// Helper function to get specific credential badge
+function getCredentialBadge(credential: string, degreeLevel: string, title?: string): string {
+  const normalizedCredential = credential.toLowerCase();
+  const normalizedLevel = degreeLevel.toLowerCase();
+  const normalizedTitle = (title ?? "").toLowerCase();
+
+  // Minor
+  if (normalizedCredential.includes("minor") || normalizedTitle.includes("(minor)")) {
+    return "Minor";
+  }
+
+  // Non Degree
+  if (normalizedCredential.includes("non degree")) {
+    return "Non-Degree";
+  }
+
+  if (
+    normalizedCredential.includes("edd") ||
+    normalizedCredential.includes("ed.d") ||
+    normalizedTitle.includes("(edd)") ||
+    normalizedTitle.includes("doctor of education")
+  ) {
+    return "EdD";
+  }
+
+  // Doctoral degrees
+  if (
+    normalizedCredential.includes("doctoral") ||
+    normalizedCredential.includes("doctor of") ||
+    /\bphd\b/.test(normalizedCredential)
+  ) {
+    return "PhD";
+  }
+
+  // Master's specific (word-boundary checks avoid false positives like "marketing")
+  if (normalizedCredential.includes("master of fine arts") || /\bmfa\b/.test(normalizedCredential)) {
+    return "MFA";
+  }
+  if (
+    normalizedCredential.includes("master of education") ||
+    normalizedCredential.includes("m.ed") ||
+    /\bmed\b/.test(normalizedCredential)
+  ) {
+    return "MEd";
+  }
+  if (normalizedCredential.includes("master of business") || /\bmba\b/.test(normalizedCredential)) {
+    return "MBA";
+  }
+  if (normalizedCredential.includes("master of science") || /\bms\b/.test(normalizedCredential)) {
+    return "MS";
+  }
+  if (normalizedCredential.includes("master of arts") || /\bma\b/.test(normalizedCredential)) {
+    return "MA";
+  }
+
+  // Graduate certificates
+  if (normalizedCredential.includes("graduate certificate") || normalizedLevel === "graduate certificate") {
+    return "Grad Cert";
+  }
+
+  // Undergraduate certificates
+  if (normalizedCredential.includes("undergraduate certificate") || normalizedLevel === "undergraduate certificate") {
+    return "Cert";
+  }
+
+  // Bachelor's
+  if (normalizedCredential.includes("bachelor of science") || normalizedLevel === "bs") {
+    return "BS";
+  }
+  if (normalizedCredential.includes("bachelor of arts") || normalizedLevel === "ba") {
+    return "BA";
+  }
+  if (normalizedCredential.includes("rn to bsn")) {
+    return "RN to BSN";
+  }
+
+  // Associate
+  if (normalizedCredential.includes("associate of science") || normalizedLevel === "as") {
+    return "AS";
+  }
+  if (normalizedCredential.includes("associate of arts") || normalizedLevel === "aa") {
+    return "AA";
+  }
+
+  // Certificate (generic)
+  if (normalizedCredential.includes("certificate")) {
+    return "Cert";
+  }
+
+  return "Other";
 }
 
 type ProgramDirectoryProps = {
@@ -106,6 +207,46 @@ export function ProgramDirectory({
 }: ProgramDirectoryProps) {
   const relatedCategories = relatedFromPath ? getRelatedCategoryPaths(relatedFromPath) : [];
 
+  // Search state
+  const [searchQuery, setSearchQuery] = useState("");
+  const [activeLevel, setActiveLevel] = useState<ProgramLevelCategory | "all">(level);
+
+  // Filter programs based on search query and active level
+  const filteredPrograms = useMemo(() => {
+    let result = programs;
+
+    // Filter by level
+    if (activeLevel !== "all") {
+      result = result.filter((program) => getProgramLevelCategory(program) === activeLevel);
+    }
+
+    // Filter by search query
+    if (searchQuery.trim()) {
+      const query = searchQuery.trim().toLowerCase();
+      result = result.filter((program) =>
+        program.title.toLowerCase().includes(query) ||
+        program.credential.toLowerCase().includes(query) ||
+        program.slug.toLowerCase().includes(query) ||
+        program.description.toLowerCase().includes(query)
+      );
+    }
+
+    return result;
+  }, [programs, activeLevel, searchQuery]);
+
+  // Clear search handler
+  const handleClearSearch = useCallback(() => {
+    setSearchQuery("");
+  }, []);
+
+  // Clear all filters handler
+  const handleClearFilters = useCallback(() => {
+    setSearchQuery("");
+    setActiveLevel("all");
+  }, []);
+
+  const hasActiveFilters = searchQuery.trim() !== "" || activeLevel !== "all";
+
   return (
     <div className="mx-auto w-full max-w-[var(--spacing-container-max)] space-y-6 px-4 py-8 md:px-8">
       <div>
@@ -115,9 +256,109 @@ export function ProgramDirectory({
         <div className="mt-1 max-w-2xl space-y-2 text-sm text-on-surface-variant">{description}</div>
       </div>
 
-      <ProgramLevelFilterPills level={level} />
+      {/* Sticky Search & Filter Bar */}
+      <div className="sticky top-16 z-40 bg-background/80 backdrop-blur-sm border-b border-surface-variant px-4 py-4 md:px-0">
+        <div className="space-y-4">
+          {/* Search Input with Clear Button */}
+          <div className="relative">
+            <SearchIcon className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-on-surface-variant" aria-hidden="true" />
+            <input
+              type="search"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search programs by title, credential, or description…"
+              className="w-full pl-10 pr-10 py-2.5 text-base rounded-lg border border-surface-variant bg-surface-container focus:outline-2 focus:outline-primary focus:outline-offset-0 transition-colors"
+              aria-label="Search degree programs"
+              aria-describedby="search-hint"
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={handleClearSearch}
+                className="absolute right-3 top-1/2 -translate-y-1/2 p-1 rounded-full hover:bg-surface-container-high focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 transition-colors"
+                aria-label="Clear search"
+              >
+                <XIcon className="h-4 w-4 text-on-surface-variant" aria-hidden="true" />
+              </button>
+            )}
+            <span id="search-hint" className="sr-only">Type to filter programs instantly. Press Escape to clear.</span>
+          </div>
 
-      <ProgramCardGrid programs={programs} />
+          {/* Filter Bar - Degree Level Tabs + Active Filter Chips */}
+          <div className="flex flex-col sm:flex-row sm:items-center gap-3">
+            {/* Degree Level Tabs */}
+            <nav aria-label="Filter programs by credential level" className="flex flex-wrap gap-2">
+              {([{ value: "all" as const, label: "All" }, ...PROGRAM_LEVEL_FILTERS] as const).map((filter) => {
+                const isActive = activeLevel === filter.value;
+                return (
+                  <button
+                    key={filter.value}
+                    type="button"
+                    onClick={() => setActiveLevel(filter.value)}
+                    aria-pressed={isActive}
+                    aria-current={isActive ? "page" : undefined}
+                    className={`rounded-full px-4 py-2 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
+                      isActive
+                        ? "bg-primary text-on-primary shadow-sm"
+                        : "bg-surface-container text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface"
+                    }`}
+                  >
+                    {filter.label}
+                  </button>
+                );
+              })}
+            </nav>
+
+            {/* Active Filter Chips */}
+            {hasActiveFilters && (
+              <div className="flex items-center gap-2 flex-wrap">
+                {searchQuery && (
+                  <span className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium bg-primary-fixed/30 text-primary">
+                    <FilterIcon className="h-3 w-3" aria-hidden="true" />
+                    Search: &ldquo;{searchQuery}&rdquo;
+                    <button
+                      type="button"
+                      onClick={handleClearSearch}
+                      className="p-0.5 rounded-full hover:bg-primary-fixed/50 focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
+                      aria-label="Remove search filter"
+                    >
+                      <XIcon className="h-3 w-3" aria-hidden="true" />
+                    </button>
+                  </span>
+                )}
+                {activeLevel !== "all" && (
+                  <span className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium bg-primary-fixed/30 text-primary">
+                    <FilterIcon className="h-3 w-3" aria-hidden="true" />
+                    Level: {PROGRAM_LEVEL_FILTERS.find(f => f.value === activeLevel)?.label ?? activeLevel}
+                    <button
+                      type="button"
+                      onClick={() => setActiveLevel("all")}
+                      className="p-0.5 rounded-full hover:bg-primary-fixed/50 focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
+                      aria-label="Remove level filter"
+                    >
+                      <XIcon className="h-3 w-3" aria-hidden="true" />
+                    </button>
+                  </span>
+                )}
+                <button
+                  type="button"
+                  onClick={handleClearFilters}
+                  className="text-xs font-semibold text-primary hover:underline focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 rounded"
+                >
+                  Clear all
+                </button>
+              </div>
+            )}
+          </div>
+
+          {/* Result Count */}
+          <div className="text-sm text-on-surface-variant" aria-live="polite" aria-atomic="true">
+            Showing <strong>{filteredPrograms.length}</strong> of <strong>{programs.length}</strong> programs
+          </div>
+        </div>
+      </div>
+
+      <ProgramCardGrid programs={filteredPrograms} />
 
       {relatedFromPath ? (
         <nav aria-label="Related program categories" className="border-t border-surface-variant pt-6">

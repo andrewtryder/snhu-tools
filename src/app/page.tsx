@@ -9,17 +9,20 @@ import { Badge } from "@/components/ui/Badge";
 import { getCatalogLastUpdated, getPrograms } from "@/lib/serverData";
 import { getPublishedSnapshotVerifiedAt } from "@/lib/staticSnapshots";
 import { resolvePopularBachelorPrograms } from "@/lib/popularBachelorPrograms";
+import { getProgramTransferCoverage } from "@/lib/transferCoverage.server";
 import { siteConfig } from "@/lib/site";
 import {
   ArrowLeftRightIcon,
   ArrowRightIcon,
   GitBranchIcon,
   LayersIcon,
+  SearchIcon,
+  BookOpenIcon,
 } from "lucide-react";
 
 export const revalidate = false;
 
-const homeTitle = "SNHU Degree Maps, Course Prerequisites & Transfer Equivalencies";
+const homeTitle = "SNHU Tools — Degree Maps, Course Prerequisites & Transfer Equivalencies";
 
 export const metadata: Metadata = {
   title: homeTitle,
@@ -77,6 +80,18 @@ export default async function HomePage() {
     ? `/programs/${computerScienceProgram.slug}`
     : "/programs/computer-science-bs";
 
+  // Fetch transfer coverage for popular programs to show transfer-eligible counts
+  const popularWithCoverage = await Promise.all(
+    popularBachelorPrograms.map(async (program) => {
+      const coverage = await getProgramTransferCoverage(program);
+      let transferEligibleCount = 0;
+      if (coverage.status === "available" && coverage.data) {
+        transferEligibleCount = coverage.data.courses.filter((c) => c.hasTransferEquivalencies).length;
+      }
+      return { ...program, transferEligibleCount };
+    })
+  );
+
   return (
     <div className="flex min-h-screen flex-col bg-background">
       <AppHeader currentPage="home" initialPrograms={headerProgramDirectory} />
@@ -86,7 +101,7 @@ export default async function HomePage() {
           <Card className="relative overflow-hidden border-primary/20 bg-linear-to-br from-surface-container-lowest via-surface-container-low to-surface-container-lowest p-6 sm:p-8 shadow-md">
             <div className="max-w-3xl space-y-4">
               <h1 className="font-[family-name:var(--font-headline)] text-3xl sm:text-4xl font-extrabold tracking-tight text-primary">
-                SNHU Degree Map
+                SNHU Tools
               </h1>
 
               <p className="text-base sm:text-lg text-on-surface-variant leading-relaxed">
@@ -95,13 +110,81 @@ export default async function HomePage() {
             </div>
           </Card>
 
+          {/* 3-Card Quick-Start Strip */}
+          <section aria-labelledby="quick-start-heading" className="space-y-4">
+            <h2 id="quick-start-heading" className="sr-only">
+              Quick Start Tools
+            </h2>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <Card hoverable className="group relative flex flex-col h-full">
+                <div className="flex flex-col h-full relative z-0">
+                  <div className="flex items-center gap-2 text-primary mb-3">
+                    <LayersIcon className="h-5 w-5 shrink-0" aria-hidden="true" />
+                    <h3 className="text-lg font-bold text-on-surface transition-colors group-hover:text-primary">
+                      <Link href="/programs" className="after:absolute after:inset-0">
+                        Degree Maps
+                      </Link>
+                    </h3>
+                  </div>
+                  <p className="text-sm text-on-surface-variant flex-1">
+                    Visualize requirements and course sequences for your program
+                  </p>
+                  <span className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-primary pointer-events-none">
+                    Browse all programs
+                    <ArrowRightIcon className="h-3.5 w-3.5" aria-hidden="true" />
+                  </span>
+                </div>
+              </Card>
+
+              <Card hoverable className="group relative flex flex-col h-full">
+                <div className="flex flex-col h-full relative z-0">
+                  <div className="flex items-center gap-2 text-primary mb-3">
+                    <BookOpenIcon className="h-5 w-5 shrink-0" aria-hidden="true" />
+                    <h3 className="text-lg font-bold text-on-surface transition-colors group-hover:text-primary">
+                      <Link href="/courses" className="after:absolute after:inset-0">
+                        Course Prerequisites
+                      </Link>
+                    </h3>
+                  </div>
+                  <p className="text-sm text-on-surface-variant flex-1">
+                    Trace what a course requires and what it unlocks
+                  </p>
+                  <span className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-primary pointer-events-none">
+                    Explore courses
+                    <ArrowRightIcon className="h-3.5 w-3.5" aria-hidden="true" />
+                  </span>
+                </div>
+              </Card>
+
+              <Card hoverable className="group relative flex flex-col h-full">
+                <div className="flex flex-col h-full relative z-0">
+                  <div className="flex items-center gap-2 text-primary mb-3">
+                    <SearchIcon className="h-5 w-5 shrink-0" aria-hidden="true" />
+                    <h3 className="text-lg font-bold text-on-surface transition-colors group-hover:text-primary">
+                      <Link href="/transfers" className="after:absolute after:inset-0">
+                        Transfer Equivalencies
+                      </Link>
+                    </h3>
+                  </div>
+                  <p className="text-sm text-on-surface-variant flex-1">
+                    Check Sophia, Study.com, CLEP, and partner credits
+                  </p>
+                  <span className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-primary pointer-events-none">
+                    Browse transfers
+                    <ArrowRightIcon className="h-3.5 w-3.5" aria-hidden="true" />
+                  </span>
+                </div>
+              </Card>
+            </div>
+          </section>
+
           <section aria-labelledby="degree-map-preview-heading" className="space-y-4">
             <Card className="overflow-hidden p-5 sm:p-6">
               <div className="grid items-center gap-6 lg:grid-cols-[minmax(0,0.42fr)_minmax(0,0.58fr)] lg:gap-8">
                 <div className="space-y-4">
                   <div className="space-y-2">
                     <p className="text-[11px] font-semibold uppercase tracking-wide text-outline">
-                      What Degree Map Shows
+                      How SNHU Tools Works
                     </p>
                     <h2
                       id="degree-map-preview-heading"
@@ -110,9 +193,8 @@ export default async function HomePage() {
                       See how a degree fits together
                     </h2>
                     <p className="text-sm text-on-surface-variant leading-relaxed">
-                      SNHU Degree Map turns published catalog requirements into an interactive
-                      visual map. Explore which courses belong to a program, how known prerequisites
-                      connect, and where transfer listings may be available.
+                      SNHU Tools turns published catalog requirements into interactive degree maps,
+                      prerequisite trees, and searchable transfer listings.
                     </p>
                   </div>
 
@@ -187,30 +269,30 @@ export default async function HomePage() {
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-              {popularBachelorPrograms.map((program) => (
+              {popularWithCoverage.map((program) => (
                 <Card
                   key={program.slug}
                   hoverable
-                  className="flex flex-col justify-between space-y-4"
+                  className="relative flex flex-col justify-between space-y-4 group"
                 >
                   <div className="space-y-2">
                     <Badge variant="outline">{program.degreeLevel}</Badge>
 
-                    <h3 className="text-lg font-bold text-on-surface hover:text-primary transition-colors">
+                    <h3 className="text-lg font-bold text-on-surface hover:text-primary transition-colors after:absolute after:inset-0">
                       <Link href={`/programs/${program.slug}`}>{program.title}</Link>
                     </h3>
 
-                    <p className="text-xs text-on-surface-variant line-clamp-2">
-                      {program.description}
-                    </p>
+                    <div className="flex flex-wrap items-center gap-2 text-xs text-on-surface-variant">
+                      <span>{program.totalCredits == null ? "Credits not specified" : `${program.totalCredits} Total Credits`}</span>
+                      <span aria-hidden="true">•</span>
+                      <span>{program.requiredCourseCount} mapped core courses</span>
+                      <span aria-hidden="true">•</span>
+                      <span>{program.transferEligibleCount} transfer-eligible</span>
+                    </div>
                   </div>
 
                   <div className="border-t border-surface-variant pt-3 flex items-center justify-between text-xs text-on-surface-variant">
-                    <span>
-                      {program.totalCredits == null
-                        ? "Credits not specified"
-                        : `${program.totalCredits} Total Credits`}
-                    </span>
+                    <span className="sr-only">View degree map</span>
                     <Link
                       href={`/programs/${program.slug}`}
                       className="font-semibold text-primary hover:underline flex items-center gap-1"

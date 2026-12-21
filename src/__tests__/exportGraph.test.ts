@@ -16,9 +16,9 @@ describe("exportGraph Utility", () => {
 
     expect(svg).toContain("<svg");
     expect(svg).toContain("</svg>");
-    expect(svg).toContain("SNHU Degree Map: Computer Science");
+    expect(svg).toContain("SNHU Tools: Computer Science");
     expect(svg).toContain("2025-2026");
-    expect(svg).toContain("Unofficial Tool. SNHU Degree Map is not affiliated with");
+    expect(svg).toContain("Unofficial Tool. SNHU Tools is not affiliated with");
     expect(svg).not.toContain("SNHU logo");
   });
 

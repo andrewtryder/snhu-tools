@@ -154,11 +154,11 @@ describe("Phase 7 SEO & Indexing Activation", () => {
 
     it("uses descriptive metadata for the homepage search result", () => {
       expect(homeMetadata.title).toBe(
-        "SNHU Degree Maps, Course Prerequisites & Transfer Equivalencies",
+        "SNHU Tools — Degree Maps, Course Prerequisites & Transfer Equivalencies",
       );
       expect(homeMetadata.alternates?.canonical).toBe("/");
       expect(homeMetadata.openGraph?.title).toBe(
-        "SNHU Degree Maps, Course Prerequisites & Transfer Equivalencies",
+        "SNHU Tools — Degree Maps, Course Prerequisites & Transfer Equivalencies",
       );
     });
   });

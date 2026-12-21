@@ -10,8 +10,8 @@ vi.mock("next/navigation", () => ({
 }));
 
 describe("Trust & Methodology Pages", () => {
-  it("renders Data Methodology documentation page", () => {
-    render(<MethodologyPage />);
+  it("renders Data Methodology documentation page", async () => {
+    render(await MethodologyPage());
     expect(screen.getByRole("heading", { name: /Data Processing & Graph Analysis Methodology/i })).toBeInTheDocument();
     expect(screen.getByText(/Zero Requirement Invention/i)).toBeInTheDocument();
   }, 15000);
@@ -26,12 +26,24 @@ describe("Trust & Methodology Pages", () => {
 
   it("renders About Page with concise unofficial disclaimers", async () => {
     render(await AboutPage());
-    expect(screen.getByRole("heading", { name: /About SNHU Degree Map/i })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /About SNHU Tools/i })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: /Important Disclaimer/i })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: /Related SNHU Tools/i })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /Open Source & Data/i })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "source code here" })).toHaveAttribute(
+      "href",
+      "https://github.com/andrewtryder/snhu-tools",
+    );
+    expect(screen.getByRole("link", { name: "personal site here" })).toHaveAttribute(
+      "href",
+      "https://www.andrewtryder.com",
+    );
+    expect(screen.getByRole("link", { name: /Official Academic Catalog/i })).toHaveAttribute(
+      "href",
+      "https://www.snhu.edu/admission/academic-catalogs",
+    );
     expect(
-      screen.getByRole("link", { name: "github.com/andrewtryder/snhu-tools" }),
-    ).toHaveAttribute("href", "https://github.com/andrewtryder/snhu-tools");
-    expect(screen.getByText(/This project is open source and the code may be found at/i)).toBeInTheDocument();
+      screen.getByText(/This project is open source and maintained by Andrew Ryder/i),
+    ).toBeInTheDocument();
   }, 15000);
 });

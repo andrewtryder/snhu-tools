@@ -13,6 +13,8 @@ import { summarizeLevelPage } from "@/features/transfers/lib/seoSummaries";
 import { canonicalPath, slugify, transferCoursePath } from "@/features/transfers/lib/slug";
 import { serializeJsonLd } from "@/lib/safeJsonLd";
 import { getSiteUrl } from "@/lib/siteUrl";
+import { getCatalogLastUpdated } from "@/lib/serverData";
+import { getPublishedSnapshotVerifiedAt } from "@/lib/staticSnapshots";
 
 const siteUrl = getSiteUrl();
 
@@ -48,7 +50,11 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
 
 export default async function LevelPage({ params }: { params: Promise<Params> }) {
   const { level } = await params;
-  const levelValue = await resolveLevelBySlug(level);
+  const [levelValue, lastUpdated, snapshotVerifiedAt] = await Promise.all([
+    resolveLevelBySlug(level),
+    getCatalogLastUpdated(),
+    getPublishedSnapshotVerifiedAt(),
+  ]);
   if (!levelValue) notFound();
 
   const rows = await getRowsByLevel(levelValue);
@@ -164,7 +170,7 @@ export default async function LevelPage({ params }: { params: Promise<Params> })
           </div>
         </section>
       </main>
-      <AppFooter />
+      <AppFooter lastUpdated={lastUpdated} snapshotVerifiedAt={snapshotVerifiedAt} />
     </div>
   );
 }

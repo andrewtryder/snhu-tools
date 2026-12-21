@@ -17,3 +17,17 @@ export const getCatalogYears = cache(async () => [...data().catalogYears]);
 export const getSitemapPrograms = cache(async (): Promise<SitemapProgram[]> => data().sitemap.map((entry) => ({ slug: entry.slug, updatedAt: entry.updatedAt ? new Date(entry.updatedAt) : null })));
 export const getRelatedPrograms = cache(async (slug: string, limit = 6): Promise<RelatedProgramCandidate[]> => { const current = await getProgramBySlug(slug); if (!current) return []; const courseCodes = new Set(current.nodes.map((node) => normalizeCourseCode(node.code))); return rankRelatedPrograms(current, data().directory.map((program) => ({ slug: program.slug, title: program.title, credential: program.credential, degreeLevel: program.degreeLevel, sharedCourseCount: (data().bySlug[program.slug]?.nodes ?? []).filter((node) => courseCodes.has(normalizeCourseCode(node.code))).length })), limit); });
 export const getCatalogLastUpdated = cache(async () => { const raw = data().lastUpdated; return raw ? new Date(raw) : null; });
+
+export type ProgramCourseReference = { slug: string; title: string; credential: string };
+
+export const getProgramsContainingCourse = cache(async (courseCode: string, limit = 16): Promise<ProgramCourseReference[]> => {
+  const key = getCourseCodeKey(courseCode);
+  if (!key) return [];
+  const matches: ProgramCourseReference[] = [];
+  for (const program of Object.values(data().bySlug)) {
+    if (program.nodes.some((node) => getCourseCodeKey(node.code) === key)) {
+      matches.push({ slug: program.slug, title: program.title, credential: program.credential });
+    }
+  }
+  return matches.sort((a, b) => a.title.localeCompare(b.title)).slice(0, limit);
+});

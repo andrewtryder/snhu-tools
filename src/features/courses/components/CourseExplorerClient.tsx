@@ -235,7 +235,11 @@ export function CourseExplorerClient({
           variant="inline"
         />
         <p className="text-xs text-on-surface-variant">
-          Enter a single course (e.g. <span className="font-semibold text-on-surface">CS499</span>) or multiple comma-separated courses (e.g. <span className="font-semibold text-on-surface">CS330, CS350, MAT243</span>).
+          Search by course ID, title, or keyword (e.g.{" "}
+          <span className="font-semibold text-on-surface">CS499</span>,{" "}
+          <span className="font-semibold text-on-surface">Data Structures</span>) or enter multiple
+          comma-separated courses (e.g.{" "}
+          <span className="font-semibold text-on-surface">CS330, CS350, MAT243</span>).
         </p>
       </div>
 
@@ -264,7 +268,7 @@ export function CourseExplorerClient({
             Prerequisite Graph Explorer
           </h2>
           <p className="mt-1 max-w-md text-sm text-on-surface-variant">
-            Search for a course ID above to view its prerequisite tree, or enter multiple courses to see how their requirement trees interconnect.
+            Search by course ID or title above to view a prerequisite tree, or enter multiple courses to see how their requirement trees interconnect.
           </p>
         </div>
       )}

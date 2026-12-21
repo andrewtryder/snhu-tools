@@ -13,6 +13,8 @@ import { summarizeSubjectPage } from "@/features/transfers/lib/seoSummaries";
 import { canonicalPath, slugify, transferCoursePath } from "@/features/transfers/lib/slug";
 import { serializeJsonLd } from "@/lib/safeJsonLd";
 import { getSiteUrl } from "@/lib/siteUrl";
+import { getCatalogLastUpdated } from "@/lib/serverData";
+import { getPublishedSnapshotVerifiedAt } from "@/lib/staticSnapshots";
 
 const siteUrl = getSiteUrl();
 
@@ -48,7 +50,11 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
 
 export default async function SubjectPage({ params }: { params: Promise<Params> }) {
   const { subject } = await params;
-  const subjectValue = await resolveSubjectBySlug(subject);
+  const [subjectValue, lastUpdated, snapshotVerifiedAt] = await Promise.all([
+    resolveSubjectBySlug(subject),
+    getCatalogLastUpdated(),
+    getPublishedSnapshotVerifiedAt(),
+  ]);
   if (!subjectValue) notFound();
 
   const rows = await getRowsBySubject(subjectValue);
@@ -164,7 +170,7 @@ export default async function SubjectPage({ params }: { params: Promise<Params> 
           </div>
         </section>
       </main>
-      <AppFooter />
+      <AppFooter lastUpdated={lastUpdated} snapshotVerifiedAt={snapshotVerifiedAt} />
     </div>
   );
 }

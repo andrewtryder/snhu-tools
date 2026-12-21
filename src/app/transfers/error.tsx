@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import Honeybadger from "@honeybadger-io/js";
 import { AppHeader } from "@/components/AppHeader";
 import { AppFooter } from "@/components/AppFooter";
@@ -12,6 +12,9 @@ export default function TransfersError({
   error: Error & { digest?: string };
   reset: () => void;
 }) {
+  const [lastUpdated, setLastUpdated] = useState<string | Date | null>(null);
+  const [snapshotVerifiedAt, setSnapshotVerifiedAt] = useState<string | Date | null>(null);
+
   useEffect(() => {
     console.error("[Transfers Error]", error);
     try {
@@ -19,6 +22,18 @@ export default function TransfersError({
     } catch {
       // Ignore Honeybadger notification failures in tests/local dev
     }
+
+    // Fetch footer data
+    fetch("/api/footer-data")
+      .then((res) => res.json())
+      .then((data) => {
+        setLastUpdated(data.lastUpdated ?? null);
+        setSnapshotVerifiedAt(data.snapshotVerifiedAt ?? null);
+      })
+      .catch(() => {
+        setLastUpdated(null);
+        setSnapshotVerifiedAt(null);
+      });
   }, [error]);
 
   return (
@@ -49,7 +64,7 @@ export default function TransfersError({
         </div>
       </main>
 
-      <AppFooter />
+      <AppFooter lastUpdated={lastUpdated} snapshotVerifiedAt={snapshotVerifiedAt} />
     </div>
   );
 }

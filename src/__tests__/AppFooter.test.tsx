@@ -15,16 +15,15 @@ describe("AppFooter Component", () => {
     expect(screen.getByRole("link", { name: "Courses" })).toHaveAttribute("href", "/courses");
     expect(screen.getByRole("link", { name: "Transfers" })).toHaveAttribute("href", "/transfers");
     expect(screen.getByRole("link", { name: "About" })).toHaveAttribute("href", "/about");
-    expect(screen.getByRole("link", { name: /Source Code/i })).toHaveAttribute(
-      "href",
-      "https://github.com/andrewtryder/snhu-tools"
-    );
+    // Source Code link was removed from global footer
+    expect(screen.queryByRole("link", { name: /Source Code/i })).not.toBeInTheDocument();
   });
 
   it("shows an honest fallback when synchronization data is unavailable", () => {
-    render(<AppFooter lastUpdated={null} />);
+    render(<AppFooter lastUpdated={null} snapshotVerifiedAt={null} />);
     expect(screen.getByText(/Program data last synced:/)).toBeInTheDocument();
-    expect(screen.getByText("Not available")).toBeInTheDocument();
+    expect(screen.getByText(/Published snapshot verified:/)).toBeInTheDocument();
+    expect(screen.getAllByText("Not available")).toHaveLength(2);
   });
 
   it("does not invent a verification date when provenance is unavailable", () => {

@@ -8,6 +8,18 @@ export interface ClientNoticeLike {
   context?: Record<string, unknown>;
 }
 
+function hasCloudfrontUrl(stack: string): boolean {
+  const urls = stack.match(/https?:\/\/[^\s)'"]+/g) ?? [];
+  return urls.some((raw) => {
+    try {
+      const hostname = new URL(raw).hostname.toLowerCase();
+      return hostname === "cloudfront.net" || hostname.endsWith(".cloudfront.net");
+    } catch {
+      return false;
+    }
+  });
+}
+
 export function shouldReportClientNotice(
   notice: ClientNoticeLike | undefined,
   userAgent?: string,
@@ -36,6 +48,23 @@ export function shouldReportClientNotice(
     message.includes('{"isTrusted":true}') ||
     (typeof (notice.originalError as { isTrusted?: unknown } | null | undefined)?.isTrusted === "boolean")
   ) {
+    return false;
+  }
+
+  const stack: string =
+    typeof notice.context?.stack === "string"
+      ? notice.context.stack
+      : typeof (notice.originalError as Error | undefined)?.stack === "string"
+        ? String((notice.originalError as Error).stack)
+        : "";
+
+  const isHoneybadgerTransportFailure =
+    /failed to fetch/i.test(message) &&
+    (message.includes("/rls") ||
+      stack.includes("/rls") ||
+      hasCloudfrontUrl(stack));
+
+  if (isHoneybadgerTransportFailure) {
     return false;
   }
 

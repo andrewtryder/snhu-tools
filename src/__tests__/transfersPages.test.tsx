@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import React from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import TransfersPage, { metadata, getHomepagePayload } from "@/app/transfers/page";
@@ -11,10 +11,13 @@ import {
 import * as seoQueries from "@/features/transfers/lib/seoQueries";
 import type { TransferRow } from "@/features/transfers/lib/seoQueries";
 
-const mockUseSearchParams = vi.fn(() => new URLSearchParams());
+const { mockUseSearchParams, replaceMock } = vi.hoisted(() => ({
+  mockUseSearchParams: vi.fn(() => new URLSearchParams()),
+  replaceMock: vi.fn(),
+}));
 
 vi.mock("next/navigation", () => ({
-  useRouter: () => ({ push: vi.fn() }),
+  useRouter: () => ({ push: vi.fn(), replace: replaceMock }),
   usePathname: () => "/transfers",
   useSearchParams: () => mockUseSearchParams(),
   notFound: vi.fn(),
@@ -152,9 +155,9 @@ describe("Transfers UI Components and Pages", () => {
 
       // Both CS110 and CS210 are visible in the expanded table
       const cs110Link = screen.getByRole("link", { name: "CS110" });
-      expect(cs110Link.getAttribute("href")).toBe("/transfers/courses/cs110");
+      expect(cs110Link.getAttribute("href")).toBe("/courses/CS110");
       const cs210Link = screen.getByRole("link", { name: "CS210" });
-      expect(cs210Link.getAttribute("href")).toBe("/transfers/courses/cs210");
+      expect(cs210Link.getAttribute("href")).toBe("/courses/CS210");
 
       // Organization, Title, Level, Timeframe headers and cells are visible
       expect(screen.getByText("Sophia Learning")).toBeDefined();
@@ -224,12 +227,70 @@ describe("Transfers UI Components and Pages", () => {
       expect(csGroupRow).toBeDefined();
       expect(screen.queryByRole("button", { name: /MAT/i })).toBeNull();
     });
+
+    it("uses singular copy when one course matches one provider", () => {
+      mockUseSearchParams.mockReturnValue(new URLSearchParams("q=CS210"));
+
+      render(
+        <TransfersClientPage initialCoursesData={mockDataset} seoFacets={mockFacets} />,
+      );
+
+      expect(screen.getByText(/Showing/i).textContent).toMatch(
+        /Showing\s+1\s+course\s+across\s+1\s+provider/i,
+      );
+    });
+
+    it("initializes from ?q=CS300, filters the table, and clears via × or Clear search", () => {
+      const datasetWithCs300: TransferCoursesData = {
+        ...mockDataset,
+        CS: {
+          ...mockDataset.CS,
+          CS300: [
+            {
+              subjectPrefix: "CS",
+              courseNumber: "CS300",
+              title: "Data Structures",
+              pid: "pid-300",
+              eligibilityTimeframe: "2020-Present",
+              groupFilter2Name: "Sophia Learning",
+              academicLevel: "Undergraduate",
+              coursePID: "c-300",
+              courseName: "CS300",
+            },
+          ],
+        },
+      };
+
+      mockUseSearchParams.mockReturnValue(new URLSearchParams("q=CS300"));
+
+      render(
+        <TransfersClientPage initialCoursesData={datasetWithCs300} seoFacets={mockFacets} />,
+      );
+
+      const searchInput = screen.getByPlaceholderText(/Search by course/i) as HTMLInputElement;
+      expect(searchInput.value).toBe("CS300");
+      expect(screen.getByText(/matching “CS300”/i)).toBeDefined();
+
+      const clearIcon = within(searchInput.parentElement!).getByRole("button", {
+        name: "Clear search",
+      });
+      fireEvent.click(clearIcon);
+      expect(searchInput.value).toBe("");
+      expect(replaceMock).toHaveBeenCalledWith("/transfers", { scroll: false });
+      expect(screen.queryByText(/matching “CS300”/i)).toBeNull();
+
+      fireEvent.change(searchInput, { target: { value: "zzznomatchzz" } });
+      const emptyStateClear = screen.getAllByRole("button", { name: "Clear search" }).at(-1);
+      expect(emptyStateClear).toBeDefined();
+      fireEvent.click(emptyStateClear!);
+      expect(searchInput.value).toBe("");
+    });
   });
 
   describe("BrowsePage", () => {
     it("renders directory hub sections pointing to /transfers/* directories", async () => {
       const { default: BrowsePage } = await import("@/app/transfers/browse/page");
-      render(<BrowsePage />);
+      render(await BrowsePage());
 
       expect(screen.getByRole("heading", { name: "Browse SNHU Transfer Equivalencies" })).toBeDefined();
       expect(screen.getByRole("link", { name: /Browse by Course/i }).getAttribute("href")).toBe(

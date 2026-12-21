@@ -11,8 +11,8 @@ vi.mock("next/navigation", () => ({
   },
 }));
 
-vi.mock("@/components/graph/DynamicDegreeMapGraph", () => ({
-  DynamicDegreeMapGraph: () => <div data-testid="dynamic-degree-map">map</div>,
+vi.mock("@/components/programs/ProgramMapView", () => ({
+  ProgramMapView: () => <div data-testid="dynamic-degree-map">map</div>,
 }));
 
 vi.mock("@/components/programs/ProgramTransferCoverage", () => ({
@@ -64,7 +64,7 @@ describe("Computer Science Program Page", () => {
     expect(screen.queryByRole("link", { name: /View full courses and requirements/i })).not.toBeInTheDocument();
     expect(screen.queryByRole("link", { name: /View every course and requirement/i })).not.toBeInTheDocument();
     expect(screen.queryByRole("heading", { name: /Related .* Programs/i })).not.toBeInTheDocument();
-    expect(screen.getAllByText("42 Total Credits").length).toBeGreaterThan(0);
+    expect(screen.getByText(/Total Program Credits:/)).toBeInTheDocument();
     expect(screen.queryByText("Complete all of the following")).not.toBeInTheDocument();
     expect(screen.queryByText("Complete catalog rule text")).not.toBeInTheDocument();
     expect(screen.queryByText(/About the Computer Science Degree Program/i)).not.toBeInTheDocument();
