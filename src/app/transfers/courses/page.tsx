@@ -4,6 +4,8 @@ import { AppHeader } from "@/components/AppHeader";
 import { AppFooter } from "@/components/AppFooter";
 import { getCourseDirectoryEntries } from "@/features/transfers/lib/seoQueries";
 import { getSiteUrl } from "@/lib/siteUrl";
+import { getCatalogLastUpdated } from "@/lib/serverData";
+import { getPublishedSnapshotVerifiedAt } from "@/lib/staticSnapshots";
 
 const siteUrl = getSiteUrl();
 const title = "SNHU Transfer Courses Directory";
@@ -21,14 +23,19 @@ export const metadata: Metadata = {
 export const revalidate = 604800; // 7 days in seconds
 
 export default async function CoursesDirectoryPage() {
-  let entries: Awaited<ReturnType<typeof getCourseDirectoryEntries>> = [];
-  let dataUnavailable = false;
-  try {
-    entries = await getCourseDirectoryEntries();
-  } catch (error) {
-    console.error("Failed to load transfer course directory:", error);
-    dataUnavailable = true;
-  }
+  const [entries, lastUpdated, snapshotVerifiedAt] = await Promise.all([
+    (async () => {
+      try {
+        return await getCourseDirectoryEntries();
+      } catch (error) {
+        console.error("Failed to load transfer course directory:", error);
+        return [];
+      }
+    })(),
+    getCatalogLastUpdated(),
+    getPublishedSnapshotVerifiedAt(),
+  ]);
+  const dataUnavailable = entries.length === 0;
 
   const groups = new Map<string, typeof entries>();
   for (const entry of entries) {
@@ -86,7 +93,7 @@ export default async function CoursesDirectoryPage() {
           ))
         )}
       </main>
-      <AppFooter />
+      <AppFooter lastUpdated={lastUpdated} snapshotVerifiedAt={snapshotVerifiedAt} />
     </div>
   );
 }

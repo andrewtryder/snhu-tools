@@ -10,8 +10,8 @@ vi.mock("next/navigation", () => ({
 }));
 
 describe("Trust & Methodology Pages", () => {
-  it("renders Data Methodology documentation page", () => {
-    render(<MethodologyPage />);
+  it("renders Data Methodology documentation page", async () => {
+    render(await MethodologyPage());
     expect(screen.getByRole("heading", { name: /Data Processing & Graph Analysis Methodology/i })).toBeInTheDocument();
     expect(screen.getByText(/Zero Requirement Invention/i)).toBeInTheDocument();
   }, 15000);
@@ -26,9 +26,10 @@ describe("Trust & Methodology Pages", () => {
 
   it("renders About Page with concise unofficial disclaimers", async () => {
     render(await AboutPage());
-    expect(screen.getByRole("heading", { name: /About SNHU Degree Map/i })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /About SNHU Tools/i })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: /Important Disclaimer/i })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: /Related SNHU Tools/i })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /Open Source & Data/i })).toBeInTheDocument();
     expect(
       screen.getByRole("link", { name: "github.com/andrewtryder/snhu-tools" }),
     ).toHaveAttribute("href", "https://github.com/andrewtryder/snhu-tools");

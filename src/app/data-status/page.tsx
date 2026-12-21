@@ -5,8 +5,8 @@ import { AppFooter } from "@/components/AppFooter";
 import { Card } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
 import { MetricCard } from "@/components/ui/MetricCard";
-import { getPrograms, getCatalogYears } from "@/lib/serverData";
-import { getStaticSnapshotManifest } from "@/lib/staticSnapshots";
+import { getPrograms, getCatalogYears, getCatalogLastUpdated } from "@/lib/serverData";
+import { getStaticSnapshotManifest, getPublishedSnapshotVerifiedAt } from "@/lib/staticSnapshots";
 import { kualiConfig } from "@/config/kualiConfig";
 import { CheckCircle2Icon, DatabaseIcon, AlertTriangleIcon, ActivityIcon, RefreshCwIcon, XCircleIcon } from "lucide-react";
 
@@ -15,8 +15,8 @@ import { CheckCircle2Icon, DatabaseIcon, AlertTriangleIcon, ActivityIcon, Refres
 export const revalidate = false;
 
 export const metadata = {
-  title: "Data Status & Catalog Sync Health | SNHU Degree Map",
-  description: "Live status dashboard displaying catalog synchronization health, program counts, and parser diagnostics for SNHU Degree Map.",
+  title: "Data Status & Catalog Sync Health | SNHU Tools",
+  description: "Live status dashboard displaying catalog synchronization health, program counts, and parser diagnostics for SNHU Tools.",
 };
 
 export default async function DataStatusPage() {
@@ -33,6 +33,11 @@ export default async function DataStatusPage() {
   const StatusIcon = isSyncing ? RefreshCwIcon : hasError ? XCircleIcon : CheckCircle2Icon;
   const statusPulse = isSyncing ? "bg-blue-500 animate-spin" : hasError ? "bg-red-500" : "bg-emerald-500 animate-pulse";
   const statusText = isSyncing ? "Syncing..." : hasError ? "Sync Failed" : "All Systems Operational";
+
+  const [lastUpdated, snapshotVerifiedAt] = await Promise.all([
+    getCatalogLastUpdated(),
+    getPublishedSnapshotVerifiedAt(),
+  ]);
 
   return (
     <div className="flex min-h-screen flex-col bg-background">
@@ -134,7 +139,7 @@ export default async function DataStatusPage() {
           </Card>
         </div>
       </main>
-      <AppFooter />
+      <AppFooter lastUpdated={lastUpdated} snapshotVerifiedAt={snapshotVerifiedAt} />
     </div>
   );
 }

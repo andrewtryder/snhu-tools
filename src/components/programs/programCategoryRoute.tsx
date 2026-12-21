@@ -2,12 +2,16 @@ import React from "react";
 import { Metadata } from "next";
 import { AppHeader } from "@/components/AppHeader";
 import { AppFooter } from "@/components/AppFooter";
-import { getCategoryMeta, ProgramDirectory } from "@/components/programs/ProgramDirectory";
+import { ProgramDirectory } from "@/components/programs/ProgramDirectory";
 import { getCatalogLastUpdated, getPrograms } from "@/lib/serverData";
-import { filterProgramsByLevel, ProgramLevelPath } from "@/lib/programLevelCategories";
+import { filterProgramsByLevel, getCategoryByPath, ProgramLevelPath } from "@/lib/programLevelCategories";
+import { getPublishedSnapshotVerifiedAt } from "@/lib/staticSnapshots";
 
 export function createCategoryMetadata(path: ProgramLevelPath) {
-  const entry = getCategoryMeta(path);
+  const entry = getCategoryByPath(path);
+  if (!entry) {
+    throw new Error(`Unknown program category path: ${path}`);
+  }
   return async function generateMetadata(): Promise<Metadata> {
     return {
       title: entry.h1,
@@ -18,10 +22,17 @@ export function createCategoryMetadata(path: ProgramLevelPath) {
 }
 
 export function createCategoryPage(path: ProgramLevelPath) {
-  const entry = getCategoryMeta(path);
+  const entry = getCategoryByPath(path);
+  if (!entry) {
+    throw new Error(`Unknown program category path: ${path}`);
+  }
 
   return async function CategoryPage() {
-    const [programs, lastUpdated] = await Promise.all([getPrograms(), getCatalogLastUpdated()]);
+    const [programs, lastUpdated, snapshotVerifiedAt] = await Promise.all([
+      getPrograms(),
+      getCatalogLastUpdated(),
+      getPublishedSnapshotVerifiedAt(),
+    ]);
     const filteredPrograms = filterProgramsByLevel(programs, entry.category);
 
     return (
@@ -44,7 +55,7 @@ export function createCategoryPage(path: ProgramLevelPath) {
             }
           />
         </main>
-        <AppFooter lastUpdated={lastUpdated} />
+        <AppFooter lastUpdated={lastUpdated} snapshotVerifiedAt={snapshotVerifiedAt} />
       </div>
     );
   };

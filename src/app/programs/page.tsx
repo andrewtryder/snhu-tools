@@ -4,6 +4,7 @@ import { AppHeader } from "@/components/AppHeader";
 import { AppFooter } from "@/components/AppFooter";
 import { ProgramDirectory } from "@/components/programs/ProgramDirectory";
 import { getCatalogLastUpdated, getPrograms, getCatalogYears } from "@/lib/serverData";
+import { getPublishedSnapshotVerifiedAt } from "@/lib/staticSnapshots";
 
 export const revalidate = false;
 
@@ -22,6 +23,7 @@ export default async function ProgramsPage() {
     getCatalogYears(),
     getCatalogLastUpdated(),
   ]);
+  const snapshotVerifiedAt = getPublishedSnapshotVerifiedAt();
 
   return (
     <div className="flex min-h-screen flex-col bg-background">
@@ -39,7 +41,7 @@ export default async function ProgramsPage() {
           }
         />
       </main>
-      <AppFooter lastUpdated={lastUpdated} />
+      <AppFooter lastUpdated={lastUpdated} snapshotVerifiedAt={snapshotVerifiedAt} />
     </div>
   );
 }

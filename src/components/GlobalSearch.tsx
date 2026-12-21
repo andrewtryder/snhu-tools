@@ -2,7 +2,7 @@
 
 import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Search, Loader2, GraduationCap, BookOpen, ArrowRightLeft } from "lucide-react";
+import { Search, Loader2, GraduationCap, BookOpen, ArrowRightLeft, X, Keyboard } from "lucide-react";
 import type { GlobalSearchResult, GlobalSearchResponse } from "@/lib/search/types";
 
 interface GlobalSearchProps {
@@ -12,6 +12,34 @@ interface GlobalSearchProps {
 
 function getItemId(listboxId: string, index: number): string {
   return `${listboxId}-item-${index}`;
+}
+
+/**
+ * Highlight matched substrings in text for search results
+ */
+function HighlightMatch({ text, query }: { text: string | null | undefined; query: string }) {
+  if (!query.trim() || !text) return <span>{text ?? ""}</span>;
+  
+  const parts: React.ReactNode[] = [];
+  let lastIndex = 0;
+  
+  // Find all occurrences of the query (case-insensitive)
+  const regex = new RegExp(`(${query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, "gi");
+  let match: RegExpExecArray | null;
+  
+  while ((match = regex.exec(text)) !== null) {
+    if (match.index > lastIndex) {
+      parts.push(text.slice(lastIndex, match.index));
+    }
+    parts.push(<mark key={match.index} className="bg-primary/20 text-primary font-medium">{match[0]}</mark>);
+    lastIndex = match.index + match[0].length;
+  }
+  
+  if (lastIndex < text.length) {
+    parts.push(text.slice(lastIndex));
+  }
+  
+  return <span>{parts.length > 0 ? parts : text}</span>;
 }
 
 export function GlobalSearch({
@@ -26,6 +54,7 @@ export function GlobalSearch({
   const [isFocused, setIsFocused] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [highlightedIndex, setHighlightedIndex] = useState(-1);
+  const [showShortcutHint, setShowShortcutHint] = useState(false);
 
   const containerRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -113,6 +142,41 @@ export function GlobalSearch({
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
+  // Keyboard shortcut hint (⌘K / /)
+  useEffect(() => {
+    function handleKeyDown(e: KeyboardEvent) {
+      // Show hint on ⌘K or / (when not in input)
+      if ((e.metaKey || e.ctrlKey) && e.key === "k") {
+        e.preventDefault();
+        inputRef.current?.focus();
+        setShowShortcutHint(false);
+      } else if (e.key === "/" && document.activeElement !== inputRef.current) {
+        e.preventDefault();
+        inputRef.current?.focus();
+        setShowShortcutHint(false);
+      }
+      
+      // Show hint when input is focused but empty
+      if (e.target === inputRef.current && !trimmedQuery) {
+        setShowShortcutHint(true);
+      }
+    }
+    
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [trimmedQuery]);
+
+  // Clear search
+  const handleClear = useCallback((e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setQuery("");
+    setData(null);
+    setError(null);
+    setHighlightedIndex(-1);
+    inputRef.current?.focus();
+  }, []);
+
   const navigateToResult = useCallback(
     (result: GlobalSearchResult) => {
       setIsOpen(false);
@@ -198,13 +262,16 @@ export function GlobalSearch({
           onChange={(e) => {
             setQuery(e.target.value);
             setIsOpen(true);
+            setShowShortcutHint(false);
           }}
           onFocus={() => {
             setIsFocused(true);
             if (trimmedQuery.length >= 2) setIsOpen(true);
+            setShowShortcutHint(true);
           }}
           onBlur={() => {
             setIsFocused(false);
+            setShowShortcutHint(false);
           }}
           onKeyDown={handleKeyDown}
           role="combobox"
@@ -213,10 +280,23 @@ export function GlobalSearch({
           aria-controls={listboxId}
           aria-activedescendant={activeDescendantId}
           aria-label="Search SNHU programs, courses, and transfer options"
-          className="w-full rounded-full border border-outline-variant bg-surface-container-low py-2 pl-10 pr-10 text-sm text-on-surface outline-none transition-all placeholder:text-on-surface-variant focus:border-primary focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-surface"
+          className="w-full rounded-full border border-outline-variant bg-surface-container-low py-2 pl-10 pr-10 text-sm text-on-surface outline-none transition-all placeholder:text-on-surface-variant focus:border-primary focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-surface min-h-[44px]"
           placeholder={placeholder}
           autoComplete="off"
         />
+
+        {/* Clear button */}
+        {trimmedQuery && (
+          <button
+            type="button"
+            onClick={handleClear}
+            onMouseDown={(e) => e.preventDefault()}
+            className="pointer-events-auto absolute right-3 top-1/2 -translate-y-1/2 p-1 rounded-full text-on-surface-variant hover:text-on-surface hover:bg-surface-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface min-h-[44px] min-w-[44px] flex items-center justify-center"
+            aria-label="Clear search"
+          >
+            <X className="h-4 w-4" aria-hidden="true" />
+          </button>
+        )}
 
         {isLoading && (
           <div className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2">
@@ -224,6 +304,14 @@ export function GlobalSearch({
           </div>
         )}
       </form>
+
+      {/* Keyboard shortcut hint */}
+      {showShortcutHint && !trimmedQuery && !isFocused && (
+        <div className="absolute bottom-full left-0 right-0 mb-1.5 px-3 py-1.5 text-xs text-on-surface-variant bg-surface-container-lowest rounded-lg border border-outline-variant shadow-lg flex items-center justify-center gap-2 animate-fade-in">
+          <Keyboard className="h-3.5 w-3.5" aria-hidden="true" />
+          <span>Press <kbd className="px-1.5 py-0.5 rounded bg-surface-container border border-outline-variant font-mono text-xs">⌘K</kbd> or <kbd className="px-1.5 py-0.5 rounded bg-surface-container border border-outline-variant font-mono text-xs">/</kbd> to focus search</span>
+        </div>
+      )}
 
       {showDropdown && (
         <div
@@ -264,13 +352,12 @@ export function GlobalSearch({
                             navigateToResult(item);
                           }}
                           onMouseEnter={() => setHighlightedIndex(flatIndex)}
-                          className={`flex cursor-pointer items-center justify-between rounded-lg px-2.5 py-1.5 text-sm transition-colors ${
+                          className={`flex cursor-pointer items-center justify-between rounded-lg px-2.5 py-2 text-sm transition-colors min-h-[44px] ${
                             isHighlighted
                               ? "bg-primary/10 text-primary font-medium"
                               : "text-on-surface hover:bg-surface-container"
-                          }`}
-                        >
-                          <span className="truncate">{item.title}</span>
+                          }`}>
+                          <span className="truncate"><HighlightMatch text={item.title} query={trimmedQuery} /></span>
                           {item.subtitle && (
                             <span className="ml-2 shrink-0 text-xs text-on-surface-variant">
                               {item.subtitle}
@@ -305,16 +392,15 @@ export function GlobalSearch({
                             navigateToResult(item);
                           }}
                           onMouseEnter={() => setHighlightedIndex(flatIndex)}
-                          className={`flex cursor-pointer items-center justify-between rounded-lg px-2.5 py-1.5 text-sm transition-colors ${
+                          className={`flex cursor-pointer items-center justify-between rounded-lg px-2.5 py-2 text-sm transition-colors min-h-[44px] ${
                             isHighlighted
                               ? "bg-secondary/10 text-secondary font-medium"
                               : "text-on-surface hover:bg-surface-container"
-                          }`}
-                        >
-                          <span className="font-mono text-xs font-bold">{item.title}</span>
+                          }`}>
+                          <span className="font-mono text-xs font-bold"><HighlightMatch text={item.title} query={trimmedQuery} /></span>
                           {item.subtitle && (
                             <span className="ml-2 truncate text-xs text-on-surface-variant">
-                              {item.subtitle}
+                              <HighlightMatch text={item.subtitle} query={trimmedQuery} />
                             </span>
                           )}
                         </div>
@@ -346,15 +432,14 @@ export function GlobalSearch({
                             navigateToResult(item);
                           }}
                           onMouseEnter={() => setHighlightedIndex(flatIndex)}
-                          className={`flex cursor-pointer items-center justify-between rounded-lg px-2.5 py-1.5 text-sm transition-colors ${
+                          className={`flex cursor-pointer items-center justify-between rounded-lg px-2.5 py-2 text-sm transition-colors min-h-[44px] ${
                             isHighlighted
                               ? "bg-tertiary/10 text-tertiary font-medium"
                               : "text-on-surface hover:bg-surface-container"
-                          }`}
-                        >
-                          <span className="font-mono text-xs font-bold">{item.title}</span>
+                          }`}>
+                          <span className="font-mono text-xs font-bold"><HighlightMatch text={item.title} query={trimmedQuery} /></span>
                           <span className="ml-2 shrink-0 text-xs text-on-surface-variant">
-                            {item.subtitle}
+                            <HighlightMatch text={item.subtitle} query={trimmedQuery} />
                           </span>
                         </div>
                       );
@@ -373,7 +458,7 @@ export function GlobalSearch({
                       router.push(`/search?q=${encodeURIComponent(trimmedQuery)}`);
                     }
                   }}
-                  className="w-full text-center text-xs font-medium text-primary hover:underline"
+                  className="w-full text-center text-xs font-medium text-primary hover:underline min-h-[44px] flex items-center justify-center"
                 >
                   See all results for &ldquo;{trimmedQuery}&rdquo; &rarr;
                 </button>

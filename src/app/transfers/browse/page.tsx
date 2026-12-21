@@ -4,6 +4,8 @@ import { AppHeader } from "@/components/AppHeader";
 import { AppFooter } from "@/components/AppFooter";
 import { canonicalPath } from "@/features/transfers/lib/slug";
 import { getSiteUrl } from "@/lib/siteUrl";
+import { getCatalogLastUpdated } from "@/lib/serverData";
+import { getPublishedSnapshotVerifiedAt } from "@/lib/staticSnapshots";
 
 const siteUrl = getSiteUrl();
 const title = "Browse SNHU Transfer Equivalencies";
@@ -42,7 +44,12 @@ const sections = [
   },
 ] as const;
 
-export default function BrowsePage() {
+export default async function BrowsePage() {
+  const [lastUpdated, snapshotVerifiedAt] = await Promise.all([
+    getCatalogLastUpdated(),
+    getPublishedSnapshotVerifiedAt(),
+  ]);
+
   return (
     <div className="flex min-h-screen flex-col bg-background">
       <AppHeader currentPage="transfers" />
@@ -73,7 +80,7 @@ export default function BrowsePage() {
           ))}
         </section>
       </main>
-      <AppFooter />
+      <AppFooter lastUpdated={lastUpdated} snapshotVerifiedAt={snapshotVerifiedAt} />
     </div>
   );
 }

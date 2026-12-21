@@ -13,7 +13,7 @@ describe("homepage degree map preview", () => {
   it("renders the product-preview section between the hero and popular programs", async () => {
     const { container } = render(await HomePage());
 
-    const hero = screen.getByRole("heading", { name: "SNHU Degree Map", level: 1 });
+    const hero = screen.getByRole("heading", { name: "SNHU Tools", level: 1 });
     const preview = screen.getByRole("heading", {
       name: "See how a degree fits together",
       level: 2,
@@ -30,18 +30,9 @@ describe("homepage degree map preview", () => {
       preview.compareDocumentPosition(popular) & Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
 
-    expect(screen.getByText("What Degree Map Shows")).toBeInTheDocument();
-    expect(
-      screen.getByText("Follow known prerequisite and corequisite relationships."),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByText(
-        "Understand general education, major, core, and elective requirements.",
-      ),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByText("Open course details and current transfer-equivalency listings."),
-    ).toBeInTheDocument();
+    expect(screen.getByText("How SNHU Tools Works")).toBeInTheDocument();
+    expect(screen.getByText(/SNHU Tools turns published catalog requirements into interactive degree maps/i)).toBeInTheDocument();
+    expect(screen.getByText(/prerequisite trees, and searchable transfer listings/i)).toBeInTheDocument();
 
     const previewImage = screen.getByRole("img", {
       name: "Computer Science degree map showing branching prerequisite relationships between programming, mathematics, systems, and capstone courses.",

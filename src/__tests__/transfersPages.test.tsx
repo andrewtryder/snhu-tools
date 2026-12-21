@@ -152,9 +152,9 @@ describe("Transfers UI Components and Pages", () => {
 
       // Both CS110 and CS210 are visible in the expanded table
       const cs110Link = screen.getByRole("link", { name: "CS110" });
-      expect(cs110Link.getAttribute("href")).toBe("/transfers/courses/cs110");
+      expect(cs110Link.getAttribute("href")).toBe("/courses/CS110");
       const cs210Link = screen.getByRole("link", { name: "CS210" });
-      expect(cs210Link.getAttribute("href")).toBe("/transfers/courses/cs210");
+      expect(cs210Link.getAttribute("href")).toBe("/courses/CS210");
 
       // Organization, Title, Level, Timeframe headers and cells are visible
       expect(screen.getByText("Sophia Learning")).toBeDefined();
@@ -229,7 +229,7 @@ describe("Transfers UI Components and Pages", () => {
   describe("BrowsePage", () => {
     it("renders directory hub sections pointing to /transfers/* directories", async () => {
       const { default: BrowsePage } = await import("@/app/transfers/browse/page");
-      render(<BrowsePage />);
+      render(await BrowsePage());
 
       expect(screen.getByRole("heading", { name: "Browse SNHU Transfer Equivalencies" })).toBeDefined();
       expect(screen.getByRole("link", { name: /Browse by Course/i }).getAttribute("href")).toBe(

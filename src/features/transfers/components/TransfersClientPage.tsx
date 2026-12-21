@@ -10,7 +10,11 @@ import {
   BookOpenIcon,
   BuildingIcon,
   GraduationCapIcon,
+  XIcon,
+  ExternalLinkIcon,
 } from "lucide-react";
+import { normalizeTransferSubjectPrefix } from "@/features/transfers/lib/subjectPrefix";
+import { coursePath, isValidCourseId, normalizeCourseId } from "@/lib/courseCode";
 import type { FacetSummary } from "@/features/transfers/lib/seoQueries";
 import { slugify, transferCoursePath } from "@/features/transfers/lib/slug";
 
@@ -111,7 +115,7 @@ export function TransfersClientPage({
     filtered.forEach((course) => {
       let key = "";
       if (activeView === "subject") {
-        key = course.subjectPrefix || "Unknown Subject";
+        key = normalizeTransferSubjectPrefix(course.subjectPrefix);
       } else if (activeView === "organization") {
         key = course.groupFilter2Name || "Unknown Organization";
       } else if (activeView === "level") {
@@ -132,6 +136,32 @@ export function TransfersClientPage({
       }));
   }, [allCourses, deferredSearchTerm, activeView]);
 
+  const filteredCourseCount = useMemo(
+    () =>
+      groupedAndFilteredCourses.reduce((sum, group) => sum + group.coursesList.length, 0),
+    [groupedAndFilteredCourses],
+  );
+
+  const providerCount = useMemo(() => {
+    const orgs = new Set<string>();
+    groupedAndFilteredCourses.forEach((group) => {
+      group.coursesList.forEach((course) => {
+        if (course.groupFilter2Name?.trim()) orgs.add(course.groupFilter2Name.trim());
+      });
+    });
+    return orgs.size;
+  }, [groupedAndFilteredCourses]);
+
+  const expandAll = () => {
+    const next: Record<string, boolean> = {};
+    groupedAndFilteredCourses.forEach((group) => {
+      next[group.groupName] = true;
+    });
+    setExpandedRows(next);
+  };
+
+  const collapseAll = () => setExpandedRows({});
+
   return (
     <div className="flex flex-col gap-6">
       {/* Transfer Search & Grouping Controls */}
@@ -142,13 +172,23 @@ export function TransfersClientPage({
             aria-hidden="true"
           />
           <input
-            type="text"
+            type="search"
             aria-label="Search transfer equivalencies"
-            className={searchInputClassName}
+            className={`${searchInputClassName} pr-10`}
             placeholder="Search by course (e.g. CS110), title, or provider..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
           />
+          {searchTerm && (
+            <button
+              type="button"
+              onClick={() => setSearchTerm("")}
+              className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full p-1 text-on-surface-variant hover:bg-surface-container-high focus-visible:outline-2 focus-visible:outline-primary"
+              aria-label="Clear search"
+            >
+              <XIcon className="h-4 w-4" aria-hidden="true" />
+            </button>
+          )}
         </div>
 
         <div
@@ -198,9 +238,9 @@ export function TransfersClientPage({
           SNHU Transfer Equivalency List
         </h1>
         <p className="mt-3 text-sm leading-relaxed text-on-surface-variant md:text-base">
-          Search unofficial SNHU transfer equivalencies by course, provider, subject, and academic level.
-          Browse crawlable directory links below for popular topics, or use the interactive table to filter
-          details.
+          Search approved third-party courses, exams, and certifications (like Sophia, Study.com, and CLEP) to
+          see how they map to SNHU credits. Use the interactive table below to filter by subject, provider, or
+          academic level.
         </p>
 
         <div className="mt-6 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
@@ -274,6 +314,37 @@ export function TransfersClientPage({
 
       {/* Interactive Table */}
       <div className="overflow-hidden rounded-lg border border-surface-variant bg-surface-container-lowest shadow-xs">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-surface-variant bg-surface-container-low px-4 py-3 text-sm text-on-surface-variant">
+          <p aria-live="polite">
+            Showing <strong className="text-on-surface">{filteredCourseCount}</strong> courses across{" "}
+            <strong className="text-on-surface">{providerCount}</strong> providers
+            {deferredSearchTerm.trim() ? (
+              <>
+                {" "}
+                matching &ldquo;{deferredSearchTerm.trim()}&rdquo;
+              </>
+            ) : null}
+          </p>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={expandAll}
+              className="text-xs font-semibold text-primary hover:underline focus-visible:outline-2 focus-visible:outline-primary"
+            >
+              Expand all
+            </button>
+            <span aria-hidden="true" className="text-outline">
+              |
+            </span>
+            <button
+              type="button"
+              onClick={collapseAll}
+              className="text-xs font-semibold text-primary hover:underline focus-visible:outline-2 focus-visible:outline-primary"
+            >
+              Collapse all
+            </button>
+          </div>
+        </div>
         <div className="overflow-x-auto">
           <table className="min-w-full divide-y divide-surface-variant">
             <thead className="bg-surface-container-low">
@@ -296,7 +367,29 @@ export function TransfersClientPage({
               {groupedAndFilteredCourses.length === 0 ? (
                 <tr>
                   <td colSpan={2} className="px-6 py-12 text-center text-on-surface-variant">
-                    No courses found matching your search.
+                    <p>No courses found matching your search.</p>
+                    {searchTerm.trim() ? (
+                      <button
+                        type="button"
+                        onClick={() => setSearchTerm("")}
+                        className="mt-3 text-sm font-semibold text-primary hover:underline"
+                      >
+                        Clear search
+                      </button>
+                    ) : null}
+                    <p className="mt-4 text-xs">
+                      Try:{" "}
+                      {["Sophia", "CS110", "Calculus"].map((example) => (
+                        <button
+                          key={example}
+                          type="button"
+                          onClick={() => setSearchTerm(example)}
+                          className="mx-1 font-semibold text-primary hover:underline"
+                        >
+                          {example}
+                        </button>
+                      ))}
+                    </p>
                   </td>
                 </tr>
               ) : (
@@ -337,7 +430,7 @@ export function TransfersClientPage({
                             <div className="px-6 py-4 md:px-14">
                               <div className="overflow-hidden rounded-lg border border-surface-variant bg-surface-container-lowest shadow-xs">
                                 <table className="min-w-full divide-y divide-surface-variant">
-                                  <thead className="bg-surface-container-low">
+                                  <thead className="sticky top-0 z-10 bg-surface-container-low shadow-xs">
                                     <tr>
                                       <th className="px-4 py-3 text-left text-xs font-medium text-on-surface-variant">
                                         Course
@@ -374,12 +467,20 @@ export function TransfersClientPage({
                                         >
                                           <td className="px-4 py-3 text-sm font-medium text-on-surface">
                                             {courseCode ? (
-                                              <Link
-                                                href={transferCoursePath(courseCode)}
-                                                className="text-secondary transition-colors hover:text-primary hover:underline"
-                                              >
-                                                {courseCode}
-                                              </Link>
+                                              (() => {
+                                                const normalized = normalizeCourseId(courseCode);
+                                                const href = isValidCourseId(normalized)
+                                                  ? coursePath(normalized)
+                                                  : transferCoursePath(courseCode);
+                                                return (
+                                                  <Link
+                                                    href={href}
+                                                    className="text-secondary transition-colors hover:text-primary hover:underline"
+                                                  >
+                                                    {courseCode}
+                                                  </Link>
+                                                );
+                                              })()
                                             ) : (
                                               "-"
                                             )}
@@ -402,11 +503,12 @@ export function TransfersClientPage({
                                             {course.pid ? (
                                               <a
                                                 href={`https://www.snhu.edu/admission/transferring-credits/work-life-experience#/experiences/${course.pid}`}
-                                                className="font-medium text-secondary transition-colors hover:text-primary hover:underline"
+                                                className="inline-flex items-center gap-1 font-medium text-secondary transition-colors hover:text-primary hover:underline"
                                                 target="_blank"
                                                 rel="noopener noreferrer"
                                               >
                                                 {course.title || "-"}
+                                                <ExternalLinkIcon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                                               </a>
                                             ) : (
                                               <span className="font-medium">

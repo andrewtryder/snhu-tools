@@ -9,6 +9,8 @@ import { summarizeCoursePage } from "@/features/transfers/lib/seoSummaries";
 import { canonicalPath, normalizeCourseNumber, slugify, transferCoursePath } from "@/features/transfers/lib/slug";
 import { serializeJsonLd } from "@/lib/safeJsonLd";
 import { getSiteUrl } from "@/lib/siteUrl";
+import { getCatalogLastUpdated } from "@/lib/serverData";
+import { getPublishedSnapshotVerifiedAt } from "@/lib/staticSnapshots";
 
 const siteUrl = getSiteUrl();
 
@@ -47,7 +49,11 @@ export default async function CourseTransferPage({ params }: { params: Promise<P
   const { courseNumber } = await params;
   const normalizedCourse = normalizeCourseNumber(courseNumber);
 
-  const rows = await getRowsByCourseNumber(normalizedCourse);
+  const [rows, lastUpdated, snapshotVerifiedAt] = await Promise.all([
+    getRowsByCourseNumber(normalizedCourse),
+    getCatalogLastUpdated(),
+    getPublishedSnapshotVerifiedAt(),
+  ]);
   if (rows.length === 0) notFound();
 
   const related = getRelatedFacets(rows);
@@ -166,7 +172,7 @@ export default async function CourseTransferPage({ params }: { params: Promise<P
           </div>
         </section>
       </main>
-      <AppFooter />
+      <AppFooter lastUpdated={lastUpdated} snapshotVerifiedAt={snapshotVerifiedAt} />
     </div>
   );
 }

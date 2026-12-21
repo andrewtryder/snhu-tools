@@ -16,7 +16,12 @@ describe("graph image export lazy loading", () => {
       "utf8",
     );
 
-    expect(pageSource).toContain("DynamicDegreeMapGraph");
+    expect(pageSource).toContain("ProgramMapView");
+    const mapViewSource = readFileSync(
+      join(process.cwd(), "src/components/programs/ProgramMapView.tsx"),
+      "utf8",
+    );
+    expect(mapViewSource).toContain("DynamicDegreeMapGraph");
     expect(pageSource).not.toMatch(/import\s+\{\s*DegreeMapGraph\s*\}\s+from/);
     expect(wrapperSource).toContain("next/dynamic");
     expect(wrapperSource).toContain('ssr: false');

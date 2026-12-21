@@ -29,7 +29,7 @@ export function parseExperienceDetail(
       continue;
     }
 
-    const subjectPrefix = courseNumber.replace(/[0-9]+(ELE)?$/g, '');
+    const subjectPrefix = courseNumber.match(/^[A-Z]+/)?.[0] ?? courseNumber.replace(/[0-9]+(ELE)?$/g, "");
 
     byCourseNumber.set(courseNumber, {
       subjectPrefix,

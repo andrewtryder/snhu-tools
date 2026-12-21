@@ -5,13 +5,19 @@ import { AppFooter } from "@/components/AppFooter";
 import { Card } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
 import { BookOpenIcon, DatabaseIcon, CpuIcon, CheckCircle2Icon, InfoIcon } from "lucide-react";
+import { getPublishedSnapshotVerifiedAt } from "@/lib/staticSnapshots";
+import { getCatalogLastUpdated } from "@/lib/serverData";
 
 export const metadata = {
-  title: "Data Methodology & Catalog Synchronization | SNHU Degree Map",
-  description: "Learn how SNHU Degree Map parses Kuali catalog endpoints, extracts requirement trees, builds prerequisite graphs, and flags source anomalies.",
+  title: "Data Methodology & Catalog Synchronization | SNHU Tools",
+  description: "Learn how SNHU Tools parses Kuali catalog endpoints, extracts requirement trees, builds prerequisite graphs, and flags source anomalies.",
 };
 
-export default function MethodologyPage() {
+export default async function MethodologyPage() {
+  const [lastUpdated, snapshotVerifiedAt] = await Promise.all([
+    getCatalogLastUpdated(),
+    getPublishedSnapshotVerifiedAt(),
+  ]);
   return (
     <div className="flex min-h-screen flex-col bg-background">
       <AppHeader currentPage="about" />
@@ -24,7 +30,7 @@ export default function MethodologyPage() {
               Data Processing & Graph Analysis Methodology
             </h1>
             <p className="text-sm text-on-surface-variant max-w-3xl leading-relaxed">
-              This document details how SNHU Degree Map ingests public catalog records, parses complex requirement trees, generates course prerequisite graphs, and maintains high fidelity with official academic source material.
+              This document details how SNHU Tools ingests public catalog records, parses complex requirement trees, generates course prerequisite graphs, and maintains high fidelity with official academic source material.
             </p>
           </div>
 
@@ -79,7 +85,7 @@ export default function MethodologyPage() {
               <InfoIcon className="h-4 w-4 text-primary" /> Verification Reminder
             </h3>
             <p className="leading-relaxed">
-              SNHU Degree Map is an unofficial educational tool designed for program planning and prerequisite visualization. Catalog requirements, term availability, and course offerings are subject to change by Southern New Hampshire University. Always review your official academic evaluation with your SNHU academic advisor.
+              SNHU Tools is an unofficial educational tool designed for program planning and prerequisite visualization. Catalog requirements, term availability, and course offerings are subject to change by Southern New Hampshire University. Always review your official academic evaluation with your SNHU academic advisor.
             </p>
             <div className="pt-2">
               <Link href="/data-status" className="font-semibold text-primary hover:underline">
@@ -89,7 +95,7 @@ export default function MethodologyPage() {
           </div>
         </div>
       </main>
-      <AppFooter />
+      <AppFooter lastUpdated={lastUpdated} snapshotVerifiedAt={snapshotVerifiedAt} />
     </div>
   );
 }

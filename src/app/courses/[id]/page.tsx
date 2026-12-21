@@ -16,6 +16,9 @@ import {
 import { CourseSearchHeader } from "@/features/courses/components/CourseSearchHeader";
 import { getSiteUrl } from "@/lib/siteUrl";
 import { serializeJsonLd } from "@/lib/safeJsonLd";
+import { getCatalogLastUpdated, getProgramsContainingCourse } from "@/lib/serverData";
+import { searchTransferCourses } from "@/features/transfers/lib/searchTransferCourses";
+import { getPublishedSnapshotVerifiedAt } from "@/lib/staticSnapshots";
 
 export const revalidate = false;
 
@@ -138,7 +141,14 @@ export default async function CourseDetailPage({ params }: CoursePageProps) {
   const { id } = await params;
   const courseId = id.toUpperCase();
 
-  const { course, tree, directPrereqs, dependents } = await getCourseDetailPageData(courseId);
+  const [{ course, tree, directPrereqs, dependents }, lastUpdated, snapshotVerifiedAt, includedPrograms, transferMatches] =
+    await Promise.all([
+      getCourseDetailPageData(courseId),
+      getCatalogLastUpdated(),
+      getPublishedSnapshotVerifiedAt(),
+      getProgramsContainingCourse(courseId),
+      searchTransferCourses(courseId, { limit: 5 }),
+    ]);
 
   if (!course || !tree) {
     notFound();
@@ -165,6 +175,8 @@ export default async function CourseDetailPage({ params }: CoursePageProps) {
   const creditsLabel = formatCredits(course.credits);
   const description = course.description?.trim() || null;
   const metaParts = [academicLevel, creditsLabel].filter(Boolean) as string[];
+  const transferOptionCount = transferMatches.reduce((sum, row) => sum + row.optionCount, 0);
+  const hasTransferEquivalencies = transferOptionCount > 0;
 
   return (
     <div className="min-h-screen bg-surface flex flex-col">
@@ -225,6 +237,41 @@ export default async function CourseDetailPage({ params }: CoursePageProps) {
               <p className="mt-4 text-sm leading-relaxed text-on-surface-variant max-w-3xl">
                 {description}
               </p>
+            )}
+
+            {includedPrograms.length > 0 && (
+              <div className="mt-6">
+                <h2 className="text-xs font-bold uppercase tracking-wide text-on-surface-variant mb-2">
+                  Included in Programs
+                </h2>
+                <ul className="flex flex-wrap gap-2">
+                  {includedPrograms.map((program) => (
+                    <li key={program.slug}>
+                      <Link
+                        href={`/programs/${program.slug}`}
+                        className="inline-flex min-h-[36px] items-center rounded-full border border-surface-variant bg-surface-container-low px-3 py-1 text-xs font-semibold text-primary hover:bg-surface-container-high focus-visible:outline-2 focus-visible:outline-primary"
+                      >
+                        {program.title}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            {hasTransferEquivalencies && (
+              <div className="mt-4 rounded-lg border border-emerald-200 bg-emerald-50/70 px-4 py-3 text-sm text-emerald-950">
+                <Link
+                  href={`/transfers?q=${encodeURIComponent(courseId)}`}
+                  className="font-semibold text-emerald-900 hover:underline"
+                >
+                  Transfer equivalencies available
+                </Link>
+                <span className="text-emerald-800">
+                  {" "}
+                  — {transferOptionCount} mapped third-party options for {courseId}
+                </span>
+              </div>
             )}
           </header>
 
@@ -299,7 +346,7 @@ export default async function CourseDetailPage({ params }: CoursePageProps) {
         </article>
       </main>
 
-      <AppFooter />
+      <AppFooter lastUpdated={lastUpdated} snapshotVerifiedAt={snapshotVerifiedAt} />
     </div>
   );
 }

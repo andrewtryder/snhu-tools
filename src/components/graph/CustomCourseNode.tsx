@@ -55,12 +55,14 @@ export const CustomCourseNode = memo(({ data }: NodeProps & { data: CustomCourse
           </span>
           {isExternal && <span className="text-[9px] font-semibold text-on-surface-variant">External</span>}
         </div>
-        <span
-          className="rounded-full px-1.5 py-0.2 text-[10px] font-semibold text-white"
-          style={{ backgroundColor: palette.badgeBg }}
-        >
-          {credits} cr
-        </span>
+        {credits != null && (
+          <span
+            className="rounded-full px-1.5 py-0.2 text-[10px] font-semibold text-white"
+            style={{ backgroundColor: palette.badgeBg }}
+          >
+            {credits} cr
+          </span>
+        )}
       </div>
 
       <div

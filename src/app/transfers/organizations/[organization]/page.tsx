@@ -13,6 +13,8 @@ import { summarizeOrganizationPage } from "@/features/transfers/lib/seoSummaries
 import { canonicalPath, slugify, transferCoursePath } from "@/features/transfers/lib/slug";
 import { serializeJsonLd } from "@/lib/safeJsonLd";
 import { getSiteUrl } from "@/lib/siteUrl";
+import { getCatalogLastUpdated } from "@/lib/serverData";
+import { getPublishedSnapshotVerifiedAt } from "@/lib/staticSnapshots";
 
 const siteUrl = getSiteUrl();
 
@@ -48,7 +50,11 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
 
 export default async function OrganizationPage({ params }: { params: Promise<Params> }) {
   const { organization } = await params;
-  const organizationValue = await resolveOrganizationBySlug(organization);
+  const [organizationValue, lastUpdated, snapshotVerifiedAt] = await Promise.all([
+    resolveOrganizationBySlug(organization),
+    getCatalogLastUpdated(),
+    getPublishedSnapshotVerifiedAt(),
+  ]);
   if (!organizationValue) notFound();
 
   const rows = await getRowsByOrganization(organizationValue);
@@ -164,7 +170,7 @@ export default async function OrganizationPage({ params }: { params: Promise<Par
           </div>
         </section>
       </main>
-      <AppFooter />
+      <AppFooter lastUpdated={lastUpdated} snapshotVerifiedAt={snapshotVerifiedAt} />
     </div>
   );
 }

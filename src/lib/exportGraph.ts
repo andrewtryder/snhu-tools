@@ -109,13 +109,13 @@ function renderLaidOutSvg(options: ExportGraphOptions & { laidOutNodes: Node[]; 
     .disclaimer { font-family: system-ui, sans-serif; font-size: 11px; fill: #747683; }
   </style>
   <rect width="100%" height="100%" fill="#fbf9f8" />
-  <text x="48" y="40" class="title">SNHU Degree Map: ${escapeXml(programTitle)}</text>
+  <text x="48" y="40" class="title">SNHU Tools: ${escapeXml(programTitle)}</text>
   <text x="48" y="65" class="subtitle">Catalog Year: ${escapeXml(catalogYear)} | Source: ${escapeXml(sourceName)}</text>
   <line x1="48" y1="82" x2="${width - 48}" y2="82" stroke="#c4c6d4" stroke-width="1" />
   ${edgesSvg}
   ${nodesSvg}
   <line x1="48" y1="${height - 40}" x2="${width - 48}" y2="${height - 40}" stroke="#c4c6d4" stroke-width="1" />
-  <text x="48" y="${height - 18}" class="disclaimer">Unofficial Tool. SNHU Degree Map is not affiliated with, endorsed by, or sponsored by Southern New Hampshire University.</text>
+  <text x="48" y="${height - 18}" class="disclaimer">Unofficial Tool. SNHU Tools is not affiliated with, endorsed by, or sponsored by Southern New Hampshire University.</text>
 </svg>`;
 }
 
@@ -162,12 +162,12 @@ export function generateGraphSvgString(options: ExportGraphOptions): string {
     .disclaimer { font-family: system-ui, sans-serif; font-size: 11px; fill: #747683; }
   </style>
   <rect width="100%" height="100%" fill="#fbf9f8" />
-  <text x="50" y="45" class="title">SNHU Degree Map: ${escapeXml(programTitle)}</text>
+  <text x="50" y="45" class="title">SNHU Tools: ${escapeXml(programTitle)}</text>
   <text x="50" y="70" class="subtitle">Catalog Year: ${escapeXml(catalogYear)} | Source: ${escapeXml(sourceName)}</text>
   <line x1="50" y1="90" x2="${width - 50}" y2="90" stroke="#c4c6d4" stroke-width="1" />
   ${nodesSvg}
   <line x1="50" y1="${height - 50}" x2="${width - 50}" y2="${height - 50}" stroke="#c4c6d4" stroke-width="1" />
-  <text x="50" y="${height - 25}" class="disclaimer">Unofficial Tool. SNHU Degree Map is not affiliated with, endorsed by, or sponsored by Southern New Hampshire University.</text>
+  <text x="50" y="${height - 25}" class="disclaimer">Unofficial Tool. SNHU Tools is not affiliated with, endorsed by, or sponsored by Southern New Hampshire University.</text>
 </svg>`;
 }
 

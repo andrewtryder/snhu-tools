@@ -19,6 +19,7 @@ import {
 } from "@/components/programs/RequirementTree";
 import { ProgramCourseInventory } from "@/components/programs/ProgramCourseInventory";
 import { ArrowLeftIcon } from "lucide-react";
+import { getPublishedSnapshotVerifiedAt } from "@/lib/staticSnapshots";
 
 export const dynamicParams = true;
 export const revalidate = false;
@@ -57,7 +58,7 @@ export async function generateMetadata({
       title,
       description,
       url: `${baseUrl}/programs/${program.slug}/requirements`,
-      siteName: "SNHU Degree Map",
+      siteName: "SNHU Tools",
       type: "website",
     },
     twitter: {
@@ -120,7 +121,7 @@ export async function ProgramRequirementsContent({ slug }: { slug: string }) {
         ...(dateModified ? { dateModified } : {}),
         publisher: {
           "@type": "Organization",
-          name: "SNHU Degree Map",
+          name: "SNHU Tools",
           description: "Unofficial independent project; not affiliated with or endorsed by SNHU.",
           url: baseUrl,
         },
@@ -269,7 +270,10 @@ export default async function ProgramRequirementsPage({
   params: Promise<{ slug: string }>;
 }) {
   const resolvedParams = await params;
-  const lastUpdated = await getCatalogLastUpdated();
+  const [lastUpdated, snapshotVerifiedAt] = await Promise.all([
+    getCatalogLastUpdated(),
+    getPublishedSnapshotVerifiedAt(),
+  ]);
 
   return (
     <div className="flex min-h-screen flex-col bg-background">
@@ -279,7 +283,7 @@ export default async function ProgramRequirementsPage({
           <ProgramRequirementsContent slug={resolvedParams.slug} />
         </Suspense>
       </main>
-      <AppFooter lastUpdated={lastUpdated} />
+      <AppFooter lastUpdated={lastUpdated} snapshotVerifiedAt={snapshotVerifiedAt} />
     </div>
   );
 }

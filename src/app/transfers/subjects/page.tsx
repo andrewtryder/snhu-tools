@@ -5,6 +5,8 @@ import { AppFooter } from "@/components/AppFooter";
 import { getSubjectDirectoryEntries } from "@/features/transfers/lib/seoQueries";
 import { canonicalPath } from "@/features/transfers/lib/slug";
 import { getSiteUrl } from "@/lib/siteUrl";
+import { getCatalogLastUpdated } from "@/lib/serverData";
+import { getPublishedSnapshotVerifiedAt } from "@/lib/staticSnapshots";
 
 const siteUrl = getSiteUrl();
 const title = "SNHU Transfer Subjects Directory";
@@ -23,14 +25,19 @@ export const metadata: Metadata = {
 export const revalidate = 604800; // 7 days in seconds
 
 export default async function SubjectsDirectoryPage() {
-  let entries: Awaited<ReturnType<typeof getSubjectDirectoryEntries>> = [];
-  let dataUnavailable = false;
-  try {
-    entries = await getSubjectDirectoryEntries();
-  } catch (error) {
-    console.error("Failed to load transfer subject directory:", error);
-    dataUnavailable = true;
-  }
+  const [entries, lastUpdated, snapshotVerifiedAt] = await Promise.all([
+    (async () => {
+      try {
+        return await getSubjectDirectoryEntries();
+      } catch (error) {
+        console.error("Failed to load transfer subject directory:", error);
+        return [];
+      }
+    })(),
+    getCatalogLastUpdated(),
+    getPublishedSnapshotVerifiedAt(),
+  ]);
+  const dataUnavailable = entries.length === 0;
 
   return (
     <div className="flex min-h-screen flex-col bg-background">
@@ -72,7 +79,7 @@ export default async function SubjectsDirectoryPage() {
           )}
         </section>
       </main>
-      <AppFooter />
+      <AppFooter lastUpdated={lastUpdated} snapshotVerifiedAt={snapshotVerifiedAt} />
     </div>
   );
 }

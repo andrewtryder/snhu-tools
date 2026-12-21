@@ -19,7 +19,10 @@ import { AppHeader } from "@/components/AppHeader";
 import { AppFooter } from "@/components/AppFooter";
 import { Card } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
-import { DynamicDegreeMapGraph } from "@/components/graph/DynamicDegreeMapGraph";
+import { ProgramMapView } from "@/components/programs/ProgramMapView";
+import { ProgramRequirementAccordions } from "@/components/programs/ProgramRequirementAccordions";
+import { getCourseById } from "@/features/courses/lib/courses";
+import { isValidCourseId, normalizeCourseId } from "@/lib/courseCode";
 import {
   ExternalLinkIcon,
   AlertTriangleIcon,
@@ -27,6 +30,7 @@ import {
   ZapIcon,
   GitBranchIcon,
 } from "lucide-react";
+import { getPublishedSnapshotVerifiedAt } from "@/lib/staticSnapshots";
 
 export const dynamicParams = true;
 export const revalidate = false;
@@ -65,7 +69,7 @@ export async function generateMetadata({
       title,
       description,
       url: `${baseUrl}/programs/${program.slug}`,
-      siteName: "SNHU Degree Map",
+      siteName: "SNHU Tools",
       type: "website",
     },
     twitter: {
@@ -86,10 +90,26 @@ export async function ProgramDetailContent({ slug }: { slug: string }) {
     notFound();
   }
 
-  const [graphData, lastUpdated] = await Promise.all([
+  const courseIds = [
+    ...new Set(
+      program.nodes
+        .map((node) => normalizeCourseId(node.code))
+        .filter((id) => isValidCourseId(id)),
+    ),
+  ];
+  const [graphData, lastUpdated, descriptionPairs] = await Promise.all([
     Promise.resolve(buildDegreeGraph(program.nodes, program.edges)),
     getCatalogLastUpdated(),
+    Promise.all(
+      courseIds.map(async (id) => {
+        const record = await getCourseById(id);
+        return record?.description?.trim() ? ([id, record.description.trim()] as const) : null;
+      }),
+    ),
   ]);
+  const courseDescriptions = Object.fromEntries(
+    descriptionPairs.filter((entry): entry is [string, string] => entry !== null),
+  );
   const { startingCourses, criticalCourses, longestPath, longestPathLength, hasCycle, cycleNodes } = graphData.insights;
 
   const baseUrl = getSiteUrl();
@@ -121,11 +141,11 @@ export async function ProgramDetailContent({ slug }: { slug: string }) {
         "@type": "WebSite",
         "@id": `${baseUrl}/#website`,
         url: baseUrl,
-        name: "SNHU Degree Map",
-        description: "Unofficial degree requirement and course prerequisite visualization tool",
+        name: "SNHU Tools",
+        description: "Unofficial degree-planning, course-prerequisite, and transfer-equivalency tools for SNHU.",
         publisher: {
           "@type": "Organization",
-          name: "SNHU Degree Map",
+          name: "SNHU Tools",
           description: "Unofficial independent project; not affiliated with or endorsed by SNHU.",
           url: baseUrl,
         },
@@ -141,7 +161,7 @@ export async function ProgramDetailContent({ slug }: { slug: string }) {
         ...(dateModified ? { dateModified } : {}),
         publisher: {
           "@type": "Organization",
-          name: "SNHU Degree Map",
+          name: "SNHU Tools",
           description: "Unofficial independent project; not affiliated with or endorsed by SNHU.",
           url: baseUrl,
         },
@@ -224,15 +244,16 @@ export async function ProgramDetailContent({ slug }: { slug: string }) {
           </p>
         </div>
 
-        <DynamicDegreeMapGraph
+        <ProgramMapView
           nodesData={program.nodes}
           edgesData={program.edges}
           programTitle={program.title}
           catalogYear={program.catalogYear}
           sourceName={program.sourceName}
+          courseDescriptions={courseDescriptions}
         />
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div className={`grid grid-cols-1 gap-4 ${criticalCourses.length > 0 ? "md:grid-cols-3" : "md:grid-cols-2"}`}>
           <Card className="space-y-2">
             <h3 className="text-sm font-bold text-on-surface flex items-center gap-1.5">
               <SparklesIcon className="h-4 w-4 text-tertiary" /> Starting Courses ({startingCourses.length})
@@ -249,21 +270,23 @@ export async function ProgramDetailContent({ slug }: { slug: string }) {
             </div>
           </Card>
 
-          <Card className="space-y-2">
-            <h3 className="text-sm font-bold text-on-surface flex items-center gap-1.5">
-              <ZapIcon className="h-4 w-4 text-secondary" /> Critical Path Courses ({criticalCourses.length})
-            </h3>
-            <p className="text-xs text-on-surface-variant">
-              Core courses that unlock multiple downstream degree requirements:
-            </p>
-            <div className="flex flex-wrap gap-1.5 pt-1">
-              {criticalCourses.map((code) => (
-                <Badge key={code} variant="major">
-                  {code}
-                </Badge>
-              ))}
-            </div>
-          </Card>
+          {criticalCourses.length > 0 && (
+            <Card className="space-y-2">
+              <h3 className="text-sm font-bold text-on-surface flex items-center gap-1.5">
+                <ZapIcon className="h-4 w-4 text-secondary" /> Critical Path Courses ({criticalCourses.length})
+              </h3>
+              <p className="text-xs text-on-surface-variant">
+                Core courses that unlock multiple downstream degree requirements:
+              </p>
+              <div className="flex flex-wrap gap-1.5 pt-1">
+                {criticalCourses.map((code) => (
+                  <Badge key={code} variant="major">
+                    {code}
+                  </Badge>
+                ))}
+              </div>
+            </Card>
+          )}
 
           <Card className="space-y-2">
             <h3 className="text-sm font-bold text-on-surface flex items-center gap-1.5">
@@ -295,16 +318,7 @@ export async function ProgramDetailContent({ slug }: { slug: string }) {
           <p className="text-xs text-on-surface-variant">Credit totals by degree requirement category.</p>
         </div>
 
-        <div className="space-y-4">
-          {program.groups.map((group) => (
-            <Card key={group.id} className="border-l-4 py-4" style={{ borderLeftColor: group.colorTheme.border }}>
-              <h3 className="text-sm font-bold text-on-surface">{group.title}</h3>
-              <p className="mt-1 text-xs font-semibold text-on-surface-variant">
-                {group.totalCredits == null ? "Credits not specified" : `${group.totalCredits} Total Credits`}
-              </p>
-            </Card>
-          ))}
-        </div>
+        <ProgramRequirementAccordions program={program} />
       </section>
     </div>
   );
@@ -316,7 +330,10 @@ export default async function ProgramDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const resolvedParams = await params;
-  const lastUpdated = await getCatalogLastUpdated();
+  const [lastUpdated, snapshotVerifiedAt] = await Promise.all([
+    getCatalogLastUpdated(),
+    getPublishedSnapshotVerifiedAt(),
+  ]);
 
   return (
     <div className="flex min-h-screen flex-col bg-background">
@@ -326,7 +343,7 @@ export default async function ProgramDetailPage({
           <ProgramDetailContent slug={resolvedParams.slug} />
         </Suspense>
       </main>
-      <AppFooter lastUpdated={lastUpdated} />
+      <AppFooter lastUpdated={lastUpdated} snapshotVerifiedAt={snapshotVerifiedAt} />
     </div>
   );
 }

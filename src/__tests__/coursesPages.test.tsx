@@ -1,4 +1,5 @@
 import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import CoursesPage, { metadata as coursesMetadata } from "@/app/courses/page";
 import CourseDetailPage, { generateMetadata as generateCourseMetadata } from "@/app/courses/[id]/page";
@@ -96,14 +97,15 @@ describe("Courses Pages", () => {
       ).toBeInTheDocument();
       expect(screen.getByRole("heading", { name: "Course Catalog Directory", level: 2 })).toBeInTheDocument();
 
-      // Grouped subject headings
-      const csHeading = screen.getAllByRole("heading", { level: 3 }).find(h => h.textContent?.includes("CS"));
-      expect(csHeading).toBeInTheDocument();
-      const itHeading = screen.getAllByRole("heading", { level: 3 }).find(h => h.textContent?.includes("IT"));
-      expect(itHeading).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: /CS.*2 courses/i })).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: /IT.*1 course/i })).toBeInTheDocument();
+
+      const user = userEvent.setup();
+      await user.click(screen.getByRole("button", { name: /CS.*2 courses/i }));
 
       const cs110Link = screen.getByRole("link", { name: /CS110/i });
       expect(cs110Link).toHaveAttribute("href", "/courses/CS110");
+      await user.click(screen.getByRole("button", { name: /IT.*1 course/i }));
       const it140Link = screen.getByRole("link", { name: /IT140/i });
       expect(it140Link).toHaveAttribute("href", "/courses/IT140");
     }, 15000);

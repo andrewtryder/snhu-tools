@@ -9,6 +9,8 @@ import {
 import { buildFacetSummaries, getAllTransferRows } from "@/features/transfers/lib/seoQueries";
 import { serializeJsonLd } from "@/lib/safeJsonLd";
 import { getSiteUrl } from "@/lib/siteUrl";
+import { getCatalogLastUpdated } from "@/lib/serverData";
+import { getPublishedSnapshotVerifiedAt } from "@/lib/staticSnapshots";
 
 const siteUrl = getSiteUrl();
 
@@ -81,7 +83,11 @@ export async function getHomepagePayload() {
 export const revalidate = 604800; // 7 days in seconds
 
 export default async function TransfersPage() {
-  const { rows, facets, dataUnavailable } = await getHomepagePayload();
+  const [{ rows, facets, dataUnavailable }, lastUpdated, snapshotVerifiedAt] = await Promise.all([
+    getHomepagePayload(),
+    getCatalogLastUpdated(),
+    getPublishedSnapshotVerifiedAt(),
+  ]);
 
   const webSiteJsonLd = {
     "@context": "https://schema.org",
@@ -123,7 +129,7 @@ export default async function TransfersPage() {
         </Suspense>
       </main>
 
-      <AppFooter />
+      <AppFooter lastUpdated={lastUpdated} snapshotVerifiedAt={snapshotVerifiedAt} />
     </div>
   );
 }

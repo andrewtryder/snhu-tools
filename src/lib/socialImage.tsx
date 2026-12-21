@@ -5,7 +5,7 @@ export const SOCIAL_IMAGE_SIZE = {
   height: 630,
 } as const;
 
-export const SOCIAL_IMAGE_ALT = "SNHU Degree Map — unofficial interactive degree requirements";
+export const SOCIAL_IMAGE_ALT = "SNHU Tools — unofficial interactive degree requirements";
 
 export function createDegreeMapSocialImage(): ImageResponse {
   return new ImageResponse(
@@ -39,7 +39,7 @@ export function createDegreeMapSocialImage(): ImageResponse {
               lineHeight: 1.05,
             }}
           >
-            SNHU Degree Map
+            SNHU Tools
           </div>
           <div
             style={{
@@ -51,7 +51,7 @@ export function createDegreeMapSocialImage(): ImageResponse {
               lineHeight: 1.3,
             }}
           >
-            Interactive degree requirements and prerequisite maps
+            Interactive degree maps, prerequisite trees, and transfer equivalencies
           </div>
         </div>
 
