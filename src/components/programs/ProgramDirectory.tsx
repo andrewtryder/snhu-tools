@@ -55,7 +55,9 @@ function ProgramCardGrid({ programs }: { programs: DegreeProgram[] }) {
         <Card key={program.slug} hoverable className="flex flex-col justify-between space-y-4 relative group">
           <div className="space-y-3">
             <div className="flex items-center gap-2">
-              <Badge variant="outline">{getCredentialBadge(program.credential, program.degreeLevel)}</Badge>
+              <Badge variant="outline">
+                {getCredentialBadge(program.credential, program.degreeLevel, program.title)}
+              </Badge>
             </div>
 
             <div className="flex items-start gap-2.5">
@@ -97,12 +99,13 @@ function ProgramCardGrid({ programs }: { programs: DegreeProgram[] }) {
 }
 
 // Helper function to get specific credential badge
-function getCredentialBadge(credential: string, degreeLevel: string): string {
+function getCredentialBadge(credential: string, degreeLevel: string, title?: string): string {
   const normalizedCredential = credential.toLowerCase();
   const normalizedLevel = degreeLevel.toLowerCase();
+  const normalizedTitle = (title ?? "").toLowerCase();
 
   // Minor
-  if (normalizedCredential.includes("minor")) {
+  if (normalizedCredential.includes("minor") || normalizedTitle.includes("(minor)")) {
     return "Minor";
   }
 
@@ -111,12 +114,22 @@ function getCredentialBadge(credential: string, degreeLevel: string): string {
     return "Non-Degree";
   }
 
-  // Doctoral degrees
-  if (normalizedCredential.includes("doctoral") || normalizedCredential.includes("doctor of") || /\bphd\b/.test(normalizedCredential)) {
-    return "PhD";
-  }
-  if (normalizedCredential.includes("edd") || normalizedCredential.includes("ed.d")) {
+  if (
+    normalizedCredential.includes("edd") ||
+    normalizedCredential.includes("ed.d") ||
+    normalizedTitle.includes("(edd)") ||
+    normalizedTitle.includes("doctor of education")
+  ) {
     return "EdD";
+  }
+
+  // Doctoral degrees
+  if (
+    normalizedCredential.includes("doctoral") ||
+    normalizedCredential.includes("doctor of") ||
+    /\bphd\b/.test(normalizedCredential)
+  ) {
+    return "PhD";
   }
 
   // Master's specific (word-boundary checks avoid false positives like "marketing")
@@ -344,8 +357,6 @@ export function ProgramDirectory({
           </div>
         </div>
       </div>
-
-      <ProgramLevelFilterPills level={level} />
 
       <ProgramCardGrid programs={filteredPrograms} />
 

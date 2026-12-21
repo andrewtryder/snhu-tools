@@ -11,10 +11,13 @@ import {
 import * as seoQueries from "@/features/transfers/lib/seoQueries";
 import type { TransferRow } from "@/features/transfers/lib/seoQueries";
 
-const mockUseSearchParams = vi.fn(() => new URLSearchParams());
+const { mockUseSearchParams, replaceMock } = vi.hoisted(() => ({
+  mockUseSearchParams: vi.fn(() => new URLSearchParams()),
+  replaceMock: vi.fn(),
+}));
 
 vi.mock("next/navigation", () => ({
-  useRouter: () => ({ push: vi.fn() }),
+  useRouter: () => ({ push: vi.fn(), replace: replaceMock }),
   usePathname: () => "/transfers",
   useSearchParams: () => mockUseSearchParams(),
   notFound: vi.fn(),
@@ -225,6 +228,18 @@ describe("Transfers UI Components and Pages", () => {
       expect(screen.queryByRole("button", { name: /MAT/i })).toBeNull();
     });
 
+    it("uses singular copy when one course matches one provider", () => {
+      mockUseSearchParams.mockReturnValue(new URLSearchParams("q=CS210"));
+
+      render(
+        <TransfersClientPage initialCoursesData={mockDataset} seoFacets={mockFacets} />,
+      );
+
+      expect(screen.getByText(/Showing/i).textContent).toMatch(
+        /Showing\s+1\s+course\s+across\s+1\s+provider/i,
+      );
+    });
+
     it("initializes from ?q=CS300, filters the table, and clears via × or Clear search", () => {
       const datasetWithCs300: TransferCoursesData = {
         ...mockDataset,
@@ -261,6 +276,7 @@ describe("Transfers UI Components and Pages", () => {
       });
       fireEvent.click(clearIcon);
       expect(searchInput.value).toBe("");
+      expect(replaceMock).toHaveBeenCalledWith("/transfers", { scroll: false });
       expect(screen.queryByText(/matching “CS300”/i)).toBeNull();
 
       fireEvent.change(searchInput, { target: { value: "zzznomatchzz" } });

@@ -6,8 +6,15 @@ import { ChevronDownIcon, ChevronRightIcon } from "lucide-react";
 import type { DegreeProgram } from "@/types/program";
 import { coursePath, isValidCourseId, normalizeCourseId } from "@/lib/courseCode";
 
+function nodeBelongsToGroup(node: DegreeProgram["nodes"][number], groupId: string) {
+  if (node.isPlaceholder || node.isExternal || node.groupCode === "external") {
+    return false;
+  }
+  return node.groupCode === groupId || node.groupCode.startsWith(groupId);
+}
+
 function coursesInGroup(program: DegreeProgram, groupId: string) {
-  return program.nodes.filter((node) => node.groupCode === groupId && !node.isPlaceholder);
+  return program.nodes.filter((node) => nodeBelongsToGroup(node, groupId));
 }
 
 export function ProgramRequirementAccordions({ program }: { program: DegreeProgram }) {

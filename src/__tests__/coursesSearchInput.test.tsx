@@ -216,6 +216,34 @@ describe("CourseSearchInput component", () => {
       });
     });
 
+    it("keeps clickable suggestions when a title search matches multiple courses", async () => {
+      const onSubmit = vi.fn();
+      const matches = [
+        { catalog_course_id: "CS300", title: "Data Structures I" },
+        { catalog_course_id: "IT300", title: "Data Structures II" },
+      ];
+
+      vi.spyOn(globalThis, "fetch").mockResolvedValue({
+        ok: true,
+        json: async () => matches,
+      } as Response);
+
+      render(
+        <CourseSearchInput
+          value="Data Structures"
+          onChange={vi.fn()}
+          onSubmit={onSubmit}
+          variant="inline"
+        />,
+      );
+
+      fireEvent.submit(screen.getByRole("combobox").closest("form")!);
+
+      expect(await screen.findByRole("option", { name: /CS300/ })).toBeInTheDocument();
+      expect(screen.getByRole("option", { name: /IT300/ })).toBeInTheDocument();
+      expect(onSubmit).not.toHaveBeenCalled();
+    });
+
     it("resolves a course title on submit via the search API", async () => {
       const onSubmit = vi.fn();
 

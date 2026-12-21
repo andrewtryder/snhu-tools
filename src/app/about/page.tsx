@@ -91,14 +91,23 @@ export default async function AboutPage() {
             <section className="space-y-2">
               <h2 className="text-lg font-bold text-on-surface">Open Source &amp; Data</h2>
               <p>
-                This project is open source and the code may be found at{" "}
+                This project is open source and maintained by Andrew Ryder. You may find the{" "}
                 <a
                   className="font-semibold text-primary hover:underline"
                   href="https://github.com/andrewtryder/snhu-tools"
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  github.com/andrewtryder/snhu-tools
+                  source code here
+                </a>{" "}
+                and my{" "}
+                <a
+                  className="font-semibold text-primary hover:underline"
+                  href="https://www.andrewtryder.com"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  personal site here
                 </a>
                 .
               </p>

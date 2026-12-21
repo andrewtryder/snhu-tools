@@ -30,13 +30,20 @@ describe("Trust & Methodology Pages", () => {
     expect(screen.getByRole("heading", { name: /Important Disclaimer/i })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: /Related SNHU Tools/i })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: /Open Source & Data/i })).toBeInTheDocument();
-    expect(
-      screen.getByRole("link", { name: "github.com/andrewtryder/snhu-tools" }),
-    ).toHaveAttribute("href", "https://github.com/andrewtryder/snhu-tools");
+    expect(screen.getByRole("link", { name: "source code here" })).toHaveAttribute(
+      "href",
+      "https://github.com/andrewtryder/snhu-tools",
+    );
+    expect(screen.getByRole("link", { name: "personal site here" })).toHaveAttribute(
+      "href",
+      "https://www.andrewtryder.com",
+    );
     expect(screen.getByRole("link", { name: /Official Academic Catalog/i })).toHaveAttribute(
       "href",
       "https://www.snhu.edu/admission/academic-catalogs",
     );
-    expect(screen.getByText(/This project is open source and the code may be found at/i)).toBeInTheDocument();
+    expect(
+      screen.getByText(/This project is open source and maintained by Andrew Ryder/i),
+    ).toBeInTheDocument();
   }, 15000);
 });

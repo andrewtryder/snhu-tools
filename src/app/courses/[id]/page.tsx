@@ -269,7 +269,11 @@ export default async function CourseDetailPage({ params }: CoursePageProps) {
                 </Link>
                 <span className="text-emerald-800">
                   {" "}
-                  — {transferOptionCount} mapped third-party options for {courseId}
+                  — {transferOptionCount}{" "}
+                  {transferOptionCount === 1
+                    ? "mapped third-party option"
+                    : "mapped third-party options"}{" "}
+                  for {courseId}
                 </span>
               </div>
             )}

@@ -10,6 +10,7 @@ import {
   Background,
   useNodesState,
   useEdgesState,
+  useNodesInitialized,
   useReactFlow,
   type Node,
   type Edge,
@@ -100,6 +101,7 @@ function DegreeMapGraphInner({
 
   const flowContainerRef = useRef<HTMLElement | null>(null);
   const { getNodes, fitView } = useReactFlow();
+  const nodesInitialized = useNodesInitialized();
 
   const fullGraph = useMemo(() => buildDegreeGraph(nodesData, edgesData), [nodesData, edgesData]);
 
@@ -151,11 +153,12 @@ function DegreeMapGraphInner({
   }, [layoutResult, setNodes, setEdges]);
 
   useEffect(() => {
+    if (!nodesInitialized) return;
     const frame = requestAnimationFrame(() => {
       fitView({ padding: 0.14, duration: 200 });
     });
     return () => cancelAnimationFrame(frame);
-  }, [layoutKey, fitView]);
+  }, [layoutKey, fitView, nodesInitialized]);
 
   useEffect(() => {
     if (!focusNodeId) return;

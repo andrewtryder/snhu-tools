@@ -21,6 +21,23 @@ const samplePrograms: DegreeProgram[] = [
     nodes: [],
     edges: [],
   },
+  {
+    slug: "educational-leadership-edd-doctoral-research",
+    title: "Educational Leadership (EdD)",
+    credential: "Doctoral (Research)",
+    degreeLevel: "Doctoral",
+    description: "EdD sample program.",
+    catalogYear: "2024-2025",
+    totalCredits: 60,
+    requiredCourseCount: 12,
+    electiveCredits: null,
+    estimatedDuration: "3 Years",
+    sourceCatalogUrl: null,
+    sourceName: "SNHU Catalog",
+    groups: [],
+    nodes: [],
+    edges: [],
+  },
 ];
 
 describe("ProgramDirectory program cards", () => {
@@ -41,5 +58,21 @@ describe("ProgramDirectory program cards", () => {
     expect(programLinks).toHaveLength(1);
     expect(programLinks[0]).toHaveClass("after:absolute");
     expect(screen.queryByRole("link", { name: /View Computer Science/i })).not.toBeInTheDocument();
+  });
+
+  it("renders a single credential-level filter control and shows EdD for EdD programs", () => {
+    render(
+      <ProgramDirectory
+        title="All Programs"
+        description="Test"
+        level="all"
+        programs={samplePrograms}
+      />,
+    );
+
+    expect(
+      screen.getAllByRole("navigation", { name: "Filter programs by credential level" }),
+    ).toHaveLength(1);
+    expect(screen.getByText("EdD")).toBeInTheDocument();
   });
 });

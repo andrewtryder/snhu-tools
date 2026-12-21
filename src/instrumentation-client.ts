@@ -39,6 +39,23 @@ export function shouldReportClientNotice(
     return false;
   }
 
+  const stack: string =
+    typeof notice.context?.stack === "string"
+      ? notice.context.stack
+      : typeof (notice.originalError as Error | undefined)?.stack === "string"
+        ? String((notice.originalError as Error).stack)
+        : "";
+
+  const isHoneybadgerTransportFailure =
+    /failed to fetch/i.test(message) &&
+    (message.includes("/rls") ||
+      stack.includes("/rls") ||
+      stack.includes("cloudfront.net"));
+
+  if (isHoneybadgerTransportFailure) {
+    return false;
+  }
+
   return true;
 }
 

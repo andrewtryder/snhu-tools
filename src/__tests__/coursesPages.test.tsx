@@ -61,6 +61,25 @@ vi.mock("@/features/courses/lib/courses", () => ({
   getCourseDetailPageData: getCourseDetailPageDataMock,
 }));
 
+const searchTransferCoursesMock = vi.fn();
+
+vi.mock("@/features/transfers/lib/searchTransferCourses", () => ({
+  searchTransferCourses: (...args: unknown[]) => searchTransferCoursesMock(...args),
+}));
+
+vi.mock("@/lib/serverData", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/lib/serverData")>();
+  return {
+    ...actual,
+    getCatalogLastUpdated: vi.fn(async () => "2025-01-01"),
+    getProgramsContainingCourse: vi.fn(async () => []),
+  };
+});
+
+vi.mock("@/lib/staticSnapshots", () => ({
+  getPublishedSnapshotVerifiedAt: vi.fn(async () => "2025-01-01"),
+}));
+
 vi.mock("@xyflow/react", async () => {
   const actual = await vi.importActual<typeof import("@xyflow/react")>("@xyflow/react");
   return {
@@ -74,6 +93,7 @@ vi.mock("@xyflow/react", async () => {
 describe("Courses Pages", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    searchTransferCoursesMock.mockResolvedValue([]);
   });
 
   describe("/courses hub route", () => {
@@ -193,6 +213,36 @@ describe("Courses Pages", () => {
         expect(script.innerHTML).not.toContain("<script>");
       }
       expect(scripts.some((s) => s.innerHTML.includes("\\u003c/script>"))).toBe(true);
+    });
+
+    it("uses singular copy for one mapped third-party option", async () => {
+      getCourseByIdMock.mockResolvedValueOnce(sampleCourse);
+      getCourseTreeMock.mockResolvedValueOnce(sampleTree);
+      getDirectPrerequisiteIdsMock.mockResolvedValueOnce(["CS260"]);
+      getDependentCourseIdsMock.mockResolvedValueOnce([]);
+      searchTransferCoursesMock.mockResolvedValueOnce([
+        { courseNumber: "CS300", optionCount: 1 },
+      ]);
+
+      const page = await CourseDetailPage({ params: Promise.resolve({ id: "cs300" }) });
+      render(page);
+
+      expect(screen.getByText(/1 mapped third-party option for CS300/i)).toBeInTheDocument();
+    });
+
+    it("uses plural copy for multiple mapped third-party options", async () => {
+      getCourseByIdMock.mockResolvedValueOnce(sampleCourse);
+      getCourseTreeMock.mockResolvedValueOnce(sampleTree);
+      getDirectPrerequisiteIdsMock.mockResolvedValueOnce(["CS260"]);
+      getDependentCourseIdsMock.mockResolvedValueOnce([]);
+      searchTransferCoursesMock.mockResolvedValueOnce([
+        { courseNumber: "CS300", optionCount: 2 },
+      ]);
+
+      const page = await CourseDetailPage({ params: Promise.resolve({ id: "cs300" }) });
+      render(page);
+
+      expect(screen.getByText(/2 mapped third-party options for CS300/i)).toBeInTheDocument();
     });
 
     it("calls notFound when course does not exist", async () => {

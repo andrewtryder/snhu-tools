@@ -45,7 +45,7 @@ export function CourseSearchInput({
   onSubmit,
   isLoading = false,
   variant = "inline",
-  placeholder = "Search by course ID, title, or keyword (e.g. CS499, Data Structures)",
+  placeholder = "Search by course ID or title (e.g. CS300, Data Structures)...",
 }: CourseSearchInputProps) {
   const [suggestions, setSuggestions] = useState<CourseSuggestion[]>([]);
   const [isSearching, setIsSearching] = useState(false);
@@ -144,6 +144,24 @@ export function CourseSearchInput({
     [onChange, onSubmit, value],
   );
 
+  const fetchCourseSuggestions = useCallback(async (token: string): Promise<CourseSuggestion[]> => {
+    const trimmed = token.trim();
+    if (trimmed.length < 2) {
+      return [];
+    }
+    try {
+      const response = await fetch(
+        `/api/courses/search?q=${encodeURIComponent(trimmed)}&limit=25`,
+      );
+      if (!response.ok) {
+        return [];
+      }
+      return (await response.json()) as CourseSuggestion[];
+    } catch {
+      return [];
+    }
+  }, []);
+
   const resolveTokenToCourseId = useCallback(async (token: string): Promise<string | null> => {
     const normalized = normalizeCourseId(token);
     if (isValidCourseId(normalized)) {
@@ -155,13 +173,7 @@ export function CourseSearchInput({
     }
 
     try {
-      const response = await fetch(
-        `/api/courses/search?q=${encodeURIComponent(token.trim())}&limit=25`,
-      );
-      if (!response.ok) {
-        return null;
-      }
-      const data: CourseSuggestion[] = await response.json();
+      const data = await fetchCourseSuggestions(token);
       if (data.length === 0) {
         return null;
       }
@@ -186,7 +198,7 @@ export function CourseSearchInput({
     } catch {
       return null;
     }
-  }, []);
+  }, [fetchCourseSuggestions]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -209,6 +221,16 @@ export function CourseSearchInput({
     for (const token of tokens) {
       const courseId = await resolveTokenToCourseId(token);
       if (!courseId) {
+        const matches = await fetchCourseSuggestions(token);
+        if (matches.length > 1) {
+          setSuggestions(matches);
+          setHighlightedIndex(-1);
+          setSearchError(`Multiple matches for "${token}" — pick one below.`);
+          setIsOpen(true);
+          setIsFocused(true);
+          inputRef.current?.focus();
+          return;
+        }
         setSearchError(
           `No unique match for "${token}". Pick a suggestion or enter a course ID (e.g. CS300).`,
         );

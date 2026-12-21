@@ -2,7 +2,7 @@
 
 import React, { useState, useMemo, useDeferredValue, KeyboardEvent } from "react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import {
   ChevronDownIcon,
   ChevronRightIcon,
@@ -63,8 +63,16 @@ export function TransfersClientPage({
   initialCoursesData: TransferCoursesData;
   seoFacets: TransferSeoFacets;
 }) {
+  const router = useRouter();
   const searchParams = useSearchParams();
   const initialQuery = searchParams.get("q") ?? "";
+
+  const clearSearch = () => {
+    setSearchTerm("");
+    if (searchParams.get("q")) {
+      router.replace("/transfers", { scroll: false });
+    }
+  };
   const [expandedRows, setExpandedRows] = useState<Record<string, boolean>>({});
   const [searchTerm, setSearchTerm] = useState(initialQuery);
   const deferredSearchTerm = useDeferredValue(searchTerm);
@@ -182,7 +190,7 @@ export function TransfersClientPage({
           {searchTerm && (
             <button
               type="button"
-              onClick={() => setSearchTerm("")}
+              onClick={clearSearch}
               className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full p-1 text-on-surface-variant hover:bg-surface-container-high focus-visible:outline-2 focus-visible:outline-primary"
               aria-label="Clear search"
             >
@@ -316,8 +324,10 @@ export function TransfersClientPage({
       <div className="overflow-hidden rounded-lg border border-surface-variant bg-surface-container-lowest shadow-xs">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-surface-variant bg-surface-container-low px-4 py-3 text-sm text-on-surface-variant">
           <p aria-live="polite">
-            Showing <strong className="text-on-surface">{filteredCourseCount}</strong> courses across{" "}
-            <strong className="text-on-surface">{providerCount}</strong> providers
+            Showing <strong className="text-on-surface">{filteredCourseCount}</strong>{" "}
+            {filteredCourseCount === 1 ? "course" : "courses"} across{" "}
+            <strong className="text-on-surface">{providerCount}</strong>{" "}
+            {providerCount === 1 ? "provider" : "providers"}
             {deferredSearchTerm.trim() ? (
               <>
                 {" "}
@@ -371,7 +381,7 @@ export function TransfersClientPage({
                     {searchTerm.trim() ? (
                       <button
                         type="button"
-                        onClick={() => setSearchTerm("")}
+                        onClick={clearSearch}
                         className="mt-3 text-sm font-semibold text-primary hover:underline"
                       >
                         Clear search
