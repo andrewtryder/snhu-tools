@@ -2,7 +2,7 @@
   "meta": {
     "domain": "search",
     "counts": {
-      "entries": 3891
+      "entries": 3890
     }
   },
   "programs": [
@@ -12606,6 +12606,16 @@
     {
       "subjectPrefix": "BIO",
       "courseNumber": "BIO1ELE",
+      "title": "Biology 107L: Clinical Microbiology with Lab",
+      "pid": "rJFzY2ap_",
+      "eligibilityTimeframe": "Ongoing",
+      "groupFilter2Name": "Study.com",
+      "academicLevel": "Undergraduate",
+      "coursePID": null
+    },
+    {
+      "subjectPrefix": "BIO",
+      "courseNumber": "BIO1ELE",
       "title": "Biology 101L: Introduction to Biology with Lab",
       "pid": "rkHVdb-AL",
       "eligibilityTimeframe": null,
@@ -12916,16 +12926,6 @@
     {
       "subjectPrefix": "BUS",
       "courseNumber": "BUS1ELE",
-      "title": "Google Business Intelligence Professional Certificate",
-      "pid": "Hk7Gf7RXR",
-      "eligibilityTimeframe": null,
-      "groupFilter2Name": "Google",
-      "academicLevel": "Undergraduate",
-      "coursePID": null
-    },
-    {
-      "subjectPrefix": "BUS",
-      "courseNumber": "BUS1ELE",
       "title": "Business & Management",
       "pid": "Bk6J5B_wu",
       "eligibilityTimeframe": "Ongoing",
@@ -13220,16 +13220,6 @@
       "pid": "SyGERLLCWe",
       "eligibilityTimeframe": null,
       "groupFilter2Name": "International Business Machines (IBM)",
-      "academicLevel": "Undergraduate",
-      "coursePID": "SksansbaN"
-    },
-    {
-      "subjectPrefix": "BUS",
-      "courseNumber": "BUS210",
-      "title": "Foundations of Leadership/Principles of Leadership FOL 102",
-      "pid": "rk8-yKinT",
-      "eligibilityTimeframe": "Ongoing",
-      "groupFilter2Name": "National Society of Leadership & Success",
       "academicLevel": "Undergraduate",
       "coursePID": "SksansbaN"
     },
@@ -13574,16 +13564,6 @@
       "coursePID": null
     },
     {
-      "subjectPrefix": "CHM210L",
-      "courseNumber": "CHM210L",
-      "title": "CHEM250L: Organic Chemistry I Lab",
-      "pid": "ByGbdqDjT",
-      "eligibilityTimeframe": "Ongoing",
-      "groupFilter2Name": "StraighterLine",
-      "academicLevel": "Undergraduate",
-      "coursePID": "ryiaxFNb8"
-    },
-    {
       "subjectPrefix": "CHM",
       "courseNumber": "CHM211",
       "title": "CHEM251: Organic Chemistry II",
@@ -13592,16 +13572,6 @@
       "groupFilter2Name": "StraighterLine",
       "academicLevel": "Undergraduate",
       "coursePID": "ryiXfLjRP"
-    },
-    {
-      "subjectPrefix": "CHM211L",
-      "courseNumber": "CHM211L",
-      "title": "CHEM251L: Organic Chemistry II Lab",
-      "pid": "Hkc0ccPoT",
-      "eligibilityTimeframe": "Ongoing",
-      "groupFilter2Name": "StraighterLine",
-      "academicLevel": "Undergraduate",
-      "coursePID": "SyQ1SLsRD"
     },
     {
       "subjectPrefix": "CHM",
@@ -13622,16 +13592,6 @@
       "groupFilter2Name": "StraighterLine",
       "academicLevel": "Undergraduate",
       "coursePID": null
-    },
-    {
-      "subjectPrefix": "CJ",
-      "courseNumber": "CJ112",
-      "title": "Criminal Justice",
-      "pid": "By3fmkj9U",
-      "eligibilityTimeframe": "Ongoing",
-      "groupFilter2Name": "DSST/DANTES Exams",
-      "academicLevel": "Undergraduate",
-      "coursePID": "ByorkdHJV"
     },
     {
       "subjectPrefix": "CJ",
@@ -13798,6 +13758,16 @@
       "courseNumber": "CJ1ELE",
       "title": "Criminal Justice 301: White Collar Crime",
       "pid": "ByLP0AMpgg",
+      "eligibilityTimeframe": null,
+      "groupFilter2Name": "Study.com",
+      "academicLevel": "Undergraduate",
+      "coursePID": null
+    },
+    {
+      "subjectPrefix": "CJ",
+      "courseNumber": "CJ1ELE",
+      "title": "Criminal Justice 106: Forensic Science",
+      "pid": "rkP-rlm6ex",
       "eligibilityTimeframe": null,
       "groupFilter2Name": "Study.com",
       "academicLevel": "Undergraduate",
@@ -14166,6 +14136,16 @@
     {
       "subjectPrefix": "COM",
       "courseNumber": "COM1ELE",
+      "title": "Communications 102: Interpersonal Communication",
+      "pid": "S1aS4hrf2",
+      "eligibilityTimeframe": null,
+      "groupFilter2Name": "Study.com",
+      "academicLevel": "Undergraduate",
+      "coursePID": null
+    },
+    {
+      "subjectPrefix": "COM",
+      "courseNumber": "COM1ELE",
       "title": "Business 210: Business Communication",
       "pid": "rkkWUPFSlx",
       "eligibilityTimeframe": null,
@@ -14256,16 +14236,6 @@
     {
       "subjectPrefix": "COM",
       "courseNumber": "COM343",
-      "title": "Technical Writing",
-      "pid": "rJQJfgicL",
-      "eligibilityTimeframe": "Ongoing",
-      "groupFilter2Name": "DSST/DANTES Exams",
-      "academicLevel": "Undergraduate",
-      "coursePID": "ry0LT4TvN"
-    },
-    {
-      "subjectPrefix": "COM",
-      "courseNumber": "COM343",
       "title": "English 305: Advanced Technical Writing",
       "pid": "HyEBtwlvu",
       "eligibilityTimeframe": null,
@@ -14320,6 +14290,26 @@
       "pid": "Hk_uPqhqi",
       "eligibilityTimeframe": null,
       "groupFilter2Name": "International Business Machines (IBM)",
+      "academicLevel": "Undergraduate",
+      "coursePID": null
+    },
+    {
+      "subjectPrefix": "CS",
+      "courseNumber": "CS1ELE",
+      "title": "Computer Science 111: Programming in C",
+      "pid": "SkEOhkec6",
+      "eligibilityTimeframe": "Ongoing",
+      "groupFilter2Name": "Study.com",
+      "academicLevel": "Undergraduate",
+      "coursePID": null
+    },
+    {
+      "subjectPrefix": "CS",
+      "courseNumber": "CS1ELE",
+      "title": "Computer Science 114: Programming in R",
+      "pid": "Skg4a2MHex",
+      "eligibilityTimeframe": null,
+      "groupFilter2Name": "Study.com",
       "academicLevel": "Undergraduate",
       "coursePID": null
     },
@@ -14420,6 +14410,16 @@
       "pid": "rJMWJI-tO",
       "eligibilityTimeframe": "Ongoing",
       "groupFilter2Name": "Sophia Learning",
+      "academicLevel": "Undergraduate",
+      "coursePID": "HkNbHj5px"
+    },
+    {
+      "subjectPrefix": "CS",
+      "courseNumber": "CS231",
+      "title": "Computer Science 381: Database Programming",
+      "pid": "Byc-lYX1Xl",
+      "eligibilityTimeframe": null,
+      "groupFilter2Name": "UPI Study",
       "academicLevel": "Undergraduate",
       "coursePID": "HkNbHj5px"
     },
@@ -15036,22 +15036,22 @@
     {
       "subjectPrefix": "DAD",
       "courseNumber": "DAD220",
-      "title": "Computer Science 107: Database Fundamentals",
-      "pid": "SyKWhk89o",
+      "title": "Analytics 103: Introduction to Relational Databases & SQL",
+      "pid": "HkoiwwlPd",
       "eligibilityTimeframe": null,
       "groupFilter2Name": "Study.com",
       "academicLevel": "Undergraduate",
       "coursePID": "4JP6YpBYg"
     },
     {
-      "subjectPrefix": "DAT",
-      "courseNumber": "DAT1ELE",
-      "title": "Google Business Intelligence Professional Certificate",
-      "pid": "Hk7Gf7RXR",
+      "subjectPrefix": "DAD",
+      "courseNumber": "DAD220",
+      "title": "Computer Science 107: Database Fundamentals",
+      "pid": "SyKWhk89o",
       "eligibilityTimeframe": null,
-      "groupFilter2Name": "Google",
+      "groupFilter2Name": "Study.com",
       "academicLevel": "Undergraduate",
-      "coursePID": null
+      "coursePID": "4JP6YpBYg"
     },
     {
       "subjectPrefix": "DAT",
@@ -15374,6 +15374,16 @@
       "coursePID": null
     },
     {
+      "subjectPrefix": "DAT",
+      "courseNumber": "DAT3ELE",
+      "title": "SAS Advanced Programmer Professional Certificate",
+      "pid": "SJgtUinRMe",
+      "eligibilityTimeframe": null,
+      "groupFilter2Name": "SAS Institute",
+      "academicLevel": "Undergraduate",
+      "coursePID": null
+    },
+    {
       "subjectPrefix": "ECO",
       "courseNumber": "ECO1ELE",
       "title": "Economics",
@@ -15546,6 +15556,16 @@
     {
       "subjectPrefix": "ECO",
       "courseNumber": "ECO202",
+      "title": "Macroeconomics",
+      "pid": "H1-cq0lRL",
+      "eligibilityTimeframe": "Ongoing",
+      "groupFilter2Name": "StraighterLine",
+      "academicLevel": "Undergraduate",
+      "coursePID": "EJjwnaHYx"
+    },
+    {
+      "subjectPrefix": "ECO",
+      "courseNumber": "ECO202",
       "title": "Economics 102: Macroeconomics",
       "pid": "HJftFWWCL",
       "eligibilityTimeframe": null,
@@ -15685,6 +15705,16 @@
     },
     {
       "subjectPrefix": "EDU",
+      "courseNumber": "EDU2ELE",
+      "title": "Education 301: Elementary Literacy Curriculum",
+      "pid": "Hk1FJK3kml",
+      "eligibilityTimeframe": null,
+      "groupFilter2Name": "Study.com",
+      "academicLevel": "Undergraduate",
+      "coursePID": null
+    },
+    {
+      "subjectPrefix": "EDU",
       "courseNumber": "EDU3ELE",
       "title": "120 Hour Master Certificate in Teaching English as a Foreign Language",
       "pid": "SylPr_Twd",
@@ -15710,6 +15740,16 @@
       "pid": "SJMWGBAnzg",
       "eligibilityTimeframe": null,
       "groupFilter2Name": "New York City Fire Department",
+      "academicLevel": "Undergraduate",
+      "coursePID": null
+    },
+    {
+      "subjectPrefix": "EDU",
+      "courseNumber": "EDU3ELE",
+      "title": "Education 306: Elementary Social Studies Curriculum",
+      "pid": "HyzC6w2k7e",
+      "eligibilityTimeframe": null,
+      "groupFilter2Name": "Study.com",
       "academicLevel": "Undergraduate",
       "coursePID": null
     },
@@ -15742,16 +15782,6 @@
       "groupFilter2Name": "Davar Academy",
       "academicLevel": "Undergraduate",
       "coursePID": "4k9cIRrtl"
-    },
-    {
-      "subjectPrefix": "ENG",
-      "courseNumber": "ENG130",
-      "title": "English Language and Composition",
-      "pid": "Syq7NHxq8",
-      "eligibilityTimeframe": "Ongoing",
-      "groupFilter2Name": "AP Exams",
-      "academicLevel": "Undergraduate",
-      "coursePID": "Hy33ojc8o"
     },
     {
       "subjectPrefix": "ENG",
@@ -15926,16 +15956,6 @@
     {
       "subjectPrefix": "ENG",
       "courseNumber": "ENG1ELE",
-      "title": "English Language and Composition",
-      "pid": "Syq7NHxq8",
-      "eligibilityTimeframe": "Ongoing",
-      "groupFilter2Name": "AP Exams",
-      "academicLevel": "Undergraduate",
-      "coursePID": null
-    },
-    {
-      "subjectPrefix": "ENG",
-      "courseNumber": "ENG1ELE",
       "title": "College Composition",
       "pid": "Sy016vx58",
       "eligibilityTimeframe": "Ongoing",
@@ -16066,16 +16086,6 @@
     {
       "subjectPrefix": "ENV",
       "courseNumber": "ENV101",
-      "title": "Environmental Science",
-      "pid": "B1nbrrl9L",
-      "eligibilityTimeframe": null,
-      "groupFilter2Name": "AP Exams",
-      "academicLevel": "Undergraduate",
-      "coursePID": "NyowdCBtl"
-    },
-    {
-      "subjectPrefix": "ENV",
-      "courseNumber": "ENV101",
       "title": "Environmental Systems and Societies SL",
       "pid": "ryCeFj5uJg",
       "eligibilityTimeframe": null,
@@ -16088,6 +16098,16 @@
       "courseNumber": "ENV101",
       "title": "Environmental Science",
       "pid": "HJSsVReR8",
+      "eligibilityTimeframe": null,
+      "groupFilter2Name": "Sophia Learning",
+      "academicLevel": "Undergraduate",
+      "coursePID": "NyowdCBtl"
+    },
+    {
+      "subjectPrefix": "ENV",
+      "courseNumber": "ENV101",
+      "title": "Introduction to Sustainability",
+      "pid": "rkRDdaGWmg",
       "eligibilityTimeframe": null,
       "groupFilter2Name": "Sophia Learning",
       "academicLevel": "Undergraduate",
@@ -16126,16 +16146,6 @@
     {
       "subjectPrefix": "FAS",
       "courseNumber": "FAS110",
-      "title": "Drawing",
-      "pid": "SJOkaCG29",
-      "eligibilityTimeframe": null,
-      "groupFilter2Name": "AP Exams",
-      "academicLevel": "Undergraduate",
-      "coursePID": "NkTYKASFx"
-    },
-    {
-      "subjectPrefix": "FAS",
-      "courseNumber": "FAS110",
       "title": "Art & Design A Level",
       "pid": "rJ3VFpcAA",
       "eligibilityTimeframe": "Ongoing",
@@ -16152,26 +16162,6 @@
       "groupFilter2Name": "Cambridge Assessment International Education (AS Level & A Level)",
       "academicLevel": "Undergraduate",
       "coursePID": "NkTYKASFx"
-    },
-    {
-      "subjectPrefix": "FAS",
-      "courseNumber": "FAS1ELE",
-      "title": "2D Art & Design",
-      "pid": "rygVKBAoO",
-      "eligibilityTimeframe": "Ongoing",
-      "groupFilter2Name": "AP Exams",
-      "academicLevel": "Undergraduate",
-      "coursePID": null
-    },
-    {
-      "subjectPrefix": "FAS",
-      "courseNumber": "FAS1ELE",
-      "title": "3D Art & Design",
-      "pid": "SkYj7nN-h",
-      "eligibilityTimeframe": "Ongoing",
-      "groupFilter2Name": "AP Exams",
-      "academicLevel": "Undergraduate",
-      "coursePID": null
     },
     {
       "subjectPrefix": "FAS",
@@ -16230,6 +16220,16 @@
       "pid": "Bylk_tFkC",
       "eligibilityTimeframe": null,
       "groupFilter2Name": "StraighterLine",
+      "academicLevel": "Undergraduate",
+      "coursePID": "4J1fYASYe"
+    },
+    {
+      "subjectPrefix": "FAS",
+      "courseNumber": "FAS201",
+      "title": "Art 103: History of Western Art I",
+      "pid": "SkIEvbbA8",
+      "eligibilityTimeframe": null,
+      "groupFilter2Name": "Study.com",
       "academicLevel": "Undergraduate",
       "coursePID": "4J1fYASYe"
     },
@@ -16628,16 +16628,6 @@
       "courseNumber": "GEN1ELE",
       "title": "Google Advanced Data Analytics Professional Certificate",
       "pid": "HJxmJco90",
-      "eligibilityTimeframe": null,
-      "groupFilter2Name": "Google",
-      "academicLevel": "Undergraduate",
-      "coursePID": null
-    },
-    {
-      "subjectPrefix": "GEN",
-      "courseNumber": "GEN1ELE",
-      "title": "Google Business Intelligence Professional Certificate",
-      "pid": "Hk7Gf7RXR",
       "eligibilityTimeframe": null,
       "groupFilter2Name": "Google",
       "academicLevel": "Undergraduate",
@@ -17609,6 +17599,16 @@
       "title": "History 311: The Holocaust & World War II",
       "pid": "HJnTOKk2O",
       "eligibilityTimeframe": "Ongoing",
+      "groupFilter2Name": "Study.com",
+      "academicLevel": "Undergraduate",
+      "coursePID": null
+    },
+    {
+      "subjectPrefix": "HIS",
+      "courseNumber": "HIS1ELE",
+      "title": "History 108: History of the Vietnam War",
+      "pid": "r1LZvW-0I",
+      "eligibilityTimeframe": null,
       "groupFilter2Name": "Study.com",
       "academicLevel": "Undergraduate",
       "coursePID": null
@@ -19416,16 +19416,6 @@
     {
       "subjectPrefix": "IT",
       "courseNumber": "IT253",
-      "title": "Fundamentals of Cybersecurity",
-      "pid": "HkJcLkj5I",
-      "eligibilityTimeframe": "5 years",
-      "groupFilter2Name": "DSST/DANTES Exams",
-      "academicLevel": "Undergraduate",
-      "coursePID": "rkxJdqD74"
-    },
-    {
-      "subjectPrefix": "IT",
-      "courseNumber": "IT253",
       "title": "System Security Certified Practitioner (SSCP)",
       "pid": "Sk27sOoHw",
       "eligibilityTimeframe": "5 years",
@@ -19905,6 +19895,16 @@
     },
     {
       "subjectPrefix": "JUS",
+      "courseNumber": "JUS375",
+      "title": "Criminal Justice 107: Criminal Law",
+      "pid": "HkCWCAe0I",
+      "eligibilityTimeframe": null,
+      "groupFilter2Name": "Study.com",
+      "academicLevel": "Undergraduate",
+      "coursePID": "VyscRgUtl"
+    },
+    {
+      "subjectPrefix": "JUS",
       "courseNumber": "JUS429",
       "title": "NYPD School Safety Officer",
       "pid": "S1TDcODAL",
@@ -20376,16 +20376,6 @@
     {
       "subjectPrefix": "LIT",
       "courseNumber": "LIT100",
-      "title": "English Literature & Composition",
-      "pid": "r1S2VHe9L",
-      "eligibilityTimeframe": "Ongoing",
-      "groupFilter2Name": "AP Exams",
-      "academicLevel": "Undergraduate",
-      "coursePID": "NJTv-bLKg"
-    },
-    {
-      "subjectPrefix": "LIT",
-      "courseNumber": "LIT100",
       "title": "English Language & Literature AS Level",
       "pid": "HJZNGTEhA",
       "eligibilityTimeframe": "Ongoing",
@@ -20442,16 +20432,6 @@
       "groupFilter2Name": "Study.com",
       "academicLevel": "Undergraduate",
       "coursePID": "NJTv-bLKg"
-    },
-    {
-      "subjectPrefix": "LIT",
-      "courseNumber": "LIT1ELE",
-      "title": "English Literature & Composition",
-      "pid": "r1S2VHe9L",
-      "eligibilityTimeframe": "Ongoing",
-      "groupFilter2Name": "AP Exams",
-      "academicLevel": "Undergraduate",
-      "coursePID": null
     },
     {
       "subjectPrefix": "LIT",
@@ -20966,16 +20946,6 @@
     {
       "subjectPrefix": "MAT",
       "courseNumber": "MAT136",
-      "title": "Fundamentals of College Algebra",
-      "pid": "Sk0z8Jj9L",
-      "eligibilityTimeframe": "Ongoing",
-      "groupFilter2Name": "DSST/DANTES Exams",
-      "academicLevel": "Undergraduate",
-      "coursePID": "B1n7f2fae"
-    },
-    {
-      "subjectPrefix": "MAT",
-      "courseNumber": "MAT136",
       "title": "College Algebra",
       "pid": "HJvq0Gyl3",
       "eligibilityTimeframe": "10 years",
@@ -21060,6 +21030,16 @@
       "pid": "SyZ7ujJlex",
       "eligibilityTimeframe": null,
       "groupFilter2Name": "Study.com",
+      "academicLevel": "Undergraduate",
+      "coursePID": "4yI_UWLYg"
+    },
+    {
+      "subjectPrefix": "MAT",
+      "courseNumber": "MAT140",
+      "title": "Math 115 Precalculus",
+      "pid": "BkCZc7mkme",
+      "eligibilityTimeframe": null,
+      "groupFilter2Name": "UPI Study",
       "academicLevel": "Undergraduate",
       "coursePID": "4yI_UWLYg"
     },
@@ -21386,16 +21366,6 @@
     {
       "subjectPrefix": "MAT",
       "courseNumber": "MAT240",
-      "title": "Principles of Statistics",
-      "pid": "SJ72lgs9L",
-      "eligibilityTimeframe": "Ongoing",
-      "groupFilter2Name": "DSST/DANTES Exams",
-      "academicLevel": "Undergraduate",
-      "coursePID": "4kNE8WUKe"
-    },
-    {
-      "subjectPrefix": "MAT",
-      "courseNumber": "MAT240",
       "title": "Mathematics: Applications and Interpretation SL",
       "pid": "rkYTATS9xx",
       "eligibilityTimeframe": null,
@@ -21674,6 +21644,16 @@
       "coursePID": null
     },
     {
+      "subjectPrefix": "MAT",
+      "courseNumber": "MAT3ELE",
+      "title": "Math 365: Calculus III",
+      "pid": "r1_bNi6kQg",
+      "eligibilityTimeframe": null,
+      "groupFilter2Name": "UPI Study",
+      "academicLevel": "Undergraduate",
+      "coursePID": null
+    },
+    {
       "subjectPrefix": "MBA",
       "courseNumber": "MBA530",
       "title": "Certified Public Manager - Graduate",
@@ -21912,6 +21892,16 @@
       "groupFilter2Name": "Study.com",
       "academicLevel": "Undergraduate",
       "coursePID": "H1ulu3c-X"
+    },
+    {
+      "subjectPrefix": "MKT",
+      "courseNumber": "MKT222",
+      "title": "Business 203: Introduction to Retail Merchandising",
+      "pid": "S1ZOVCm32",
+      "eligibilityTimeframe": null,
+      "groupFilter2Name": "Study.com",
+      "academicLevel": "Undergraduate",
+      "coursePID": "4kGXs-UYl"
     },
     {
       "subjectPrefix": "MKT",
@@ -22636,16 +22626,6 @@
     {
       "subjectPrefix": "OL",
       "courseNumber": "OL328",
-      "title": "Advanced Leadership",
-      "pid": "BJshxdevd",
-      "eligibilityTimeframe": "Ongoing",
-      "groupFilter2Name": "National Society of Leadership & Success",
-      "academicLevel": "Undergraduate",
-      "coursePID": "4J3TWzIKl"
-    },
-    {
-      "subjectPrefix": "OL",
-      "courseNumber": "OL328",
       "title": "Recruiting and Retention School; Recruiting Operations Officer",
       "pid": "SyHjSC8gd",
       "eligibilityTimeframe": "Ongoing",
@@ -22660,6 +22640,16 @@
       "pid": "HyVfT8dfzl",
       "eligibilityTimeframe": null,
       "groupFilter2Name": "Sophia Learning",
+      "academicLevel": "Undergraduate",
+      "coursePID": "4J3TWzIKl"
+    },
+    {
+      "subjectPrefix": "OL",
+      "courseNumber": "OL328",
+      "title": "Business 302: Foundations of Leadership",
+      "pid": "rJOhJuseh",
+      "eligibilityTimeframe": "Ongoing",
+      "groupFilter2Name": "Study.com",
       "academicLevel": "Undergraduate",
       "coursePID": "4J3TWzIKl"
     },
@@ -22750,16 +22740,6 @@
       "pid": "B1W8mq_Up",
       "eligibilityTimeframe": "Ongoing",
       "groupFilter2Name": "Davar Academy",
-      "academicLevel": "Undergraduate",
-      "coursePID": null
-    },
-    {
-      "subjectPrefix": "OL",
-      "courseNumber": "OL3ELE",
-      "title": "Executive Leadership",
-      "pid": "HJSSZdxPd",
-      "eligibilityTimeframe": null,
-      "groupFilter2Name": "National Society of Leadership & Success",
       "academicLevel": "Undergraduate",
       "coursePID": null
     },
@@ -23186,6 +23166,16 @@
     {
       "subjectPrefix": "PHL",
       "courseNumber": "PHL210",
+      "title": "Moral & Political Philosophy",
+      "pid": "S1BKmRkAU",
+      "eligibilityTimeframe": "Ongoing",
+      "groupFilter2Name": "Saylor University (Academy)",
+      "academicLevel": "Undergraduate",
+      "coursePID": "EyGXTfUFx"
+    },
+    {
+      "subjectPrefix": "PHL",
+      "courseNumber": "PHL210",
       "title": "Introduction to Philosophy",
       "pid": "Sk6jF0xRL",
       "eligibilityTimeframe": null,
@@ -23282,16 +23272,6 @@
       "groupFilter2Name": "StraighterLine",
       "academicLevel": "Undergraduate",
       "coursePID": "EkevpfUte"
-    },
-    {
-      "subjectPrefix": "PHL",
-      "courseNumber": "PHL316",
-      "title": "Business Ethics and Society",
-      "pid": "S1cyc095L",
-      "eligibilityTimeframe": "Ongoing",
-      "groupFilter2Name": "DSST/DANTES Exams",
-      "academicLevel": "Undergraduate",
-      "coursePID": "41xDTMUYg"
     },
     {
       "subjectPrefix": "PHL",
@@ -23556,16 +23536,6 @@
     {
       "subjectPrefix": "POL",
       "courseNumber": "POL1ELE",
-      "title": "Comparative Government & Politics",
-      "pid": "HkI20req8",
-      "eligibilityTimeframe": null,
-      "groupFilter2Name": "AP Exams",
-      "academicLevel": "Undergraduate",
-      "coursePID": null
-    },
-    {
-      "subjectPrefix": "POL",
-      "courseNumber": "POL1ELE",
       "title": "NYPD School Safety Officer",
       "pid": "S1TDcODAL",
       "eligibilityTimeframe": "Ongoing",
@@ -23582,16 +23552,6 @@
       "groupFilter2Name": "Study.com",
       "academicLevel": "Undergraduate",
       "coursePID": null
-    },
-    {
-      "subjectPrefix": "POL",
-      "courseNumber": "POL210",
-      "title": "United States Government & Politics",
-      "pid": "S1CnJUgqL",
-      "eligibilityTimeframe": null,
-      "groupFilter2Name": "AP Exams",
-      "academicLevel": "Undergraduate",
-      "coursePID": "NyntpGItx"
     },
     {
       "subjectPrefix": "POL",
@@ -23866,6 +23826,16 @@
     {
       "subjectPrefix": "PSY",
       "courseNumber": "PSY201",
+      "title": "Psychology 314: Psychology of Learning",
+      "pid": "r1M3vWRkXl",
+      "eligibilityTimeframe": null,
+      "groupFilter2Name": "Study.com",
+      "academicLevel": "Undergraduate",
+      "coursePID": "EyHSyXUFx"
+    },
+    {
+      "subjectPrefix": "PSY",
+      "courseNumber": "PSY201",
       "title": "Psychology 102: Educational Psychology",
       "pid": "SkmD0CxR8",
       "eligibilityTimeframe": null,
@@ -23890,16 +23860,6 @@
       "pid": "S1Uw3_g5U",
       "eligibilityTimeframe": null,
       "groupFilter2Name": "CLEP Exams",
-      "academicLevel": "Undergraduate",
-      "coursePID": "41SSJX8Kx"
-    },
-    {
-      "subjectPrefix": "PSY",
-      "courseNumber": "PSY211",
-      "title": "Lifespan Developmental Psychology",
-      "pid": "H16Nakjc8",
-      "eligibilityTimeframe": "Ongoing",
-      "groupFilter2Name": "DSST/DANTES Exams",
       "academicLevel": "Undergraduate",
       "coursePID": "41SSJX8Kx"
     },
@@ -23965,6 +23925,16 @@
     },
     {
       "subjectPrefix": "PSY",
+      "courseNumber": "PSY257",
+      "title": "Psychology 310: Advanced Social Psychology",
+      "pid": "ryuPWvXkmg",
+      "eligibilityTimeframe": null,
+      "groupFilter2Name": "UPI Study",
+      "academicLevel": "Undergraduate",
+      "coursePID": "41Dv1Q8Kg"
+    },
+    {
+      "subjectPrefix": "PSY",
       "courseNumber": "PSY2ELE",
       "title": "Psychology 301: Industrial/Organizational Psychology",
       "pid": "By8XmmFYd",
@@ -23975,13 +23945,13 @@
     },
     {
       "subjectPrefix": "PSY",
-      "courseNumber": "PSY315",
-      "title": "Fundamentals of Counseling",
-      "pid": "Syn8IyscI",
-      "eligibilityTimeframe": "Ongoing",
-      "groupFilter2Name": "DSST/DANTES Exams",
+      "courseNumber": "PSY305",
+      "title": "Psychology 302: Cognitive Psychology",
+      "pid": "rJLBdDePd",
+      "eligibilityTimeframe": null,
+      "groupFilter2Name": "Study.com",
       "academicLevel": "Undergraduate",
-      "coursePID": "EkxReQUtx"
+      "coursePID": "Nkr7y7UYe"
     },
     {
       "subjectPrefix": "PSY",
@@ -24090,6 +24060,16 @@
       "pid": "S1GaSkTyn",
       "eligibilityTimeframe": null,
       "groupFilter2Name": "PathStream",
+      "academicLevel": "Undergraduate",
+      "coursePID": null
+    },
+    {
+      "subjectPrefix": "QSO",
+      "courseNumber": "QSO1ELE",
+      "title": "Certified ScrumMaster Certificate",
+      "pid": "B19tvIh1_",
+      "eligibilityTimeframe": null,
+      "groupFilter2Name": "ScrumAlliance",
       "academicLevel": "Undergraduate",
       "coursePID": null
     },
@@ -24590,6 +24570,16 @@
       "pid": "r1ZEJFlcI",
       "eligibilityTimeframe": null,
       "groupFilter2Name": "CLEP Exams",
+      "academicLevel": "Undergraduate",
+      "coursePID": null
+    },
+    {
+      "subjectPrefix": "SCI",
+      "courseNumber": "SCI2ELE",
+      "title": "Earth Science 104: Intro to Meteorology",
+      "pid": "HyVk3u5yj",
+      "eligibilityTimeframe": "Ongoing",
+      "groupFilter2Name": "Study.com",
       "academicLevel": "Undergraduate",
       "coursePID": null
     },

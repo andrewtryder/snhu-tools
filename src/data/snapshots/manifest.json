@@ -1,18 +1,18 @@
 {
   "schemaVersion": 1,
-  "createdAt": "2026-11-30T19:57:30.590Z",
+  "createdAt": "2026-12-21T04:15:47.632Z",
   "fixture": false,
   "provenance": {
     "kind": "postgres",
     "source": "postgres-readonly-export",
-    "sourceDigest": "d6455e3249ebeb8b7204848faf133ed6e02c9919be6a3553cc64eb40eb98a514",
-    "approvalReference": "WEEKLY-2026-11-30",
+    "sourceDigest": "8690865cca95ddfbd24dd0574139ea55f56890dac4fbe069487499bd95f460f5",
+    "approvalReference": "WEEKLY-2026-12-21",
     "approved": true
   },
   "domains": {
     "programs": {
       "file": "programs.json",
-      "sha256": "6abb29e3ea517bf5d040837bfd23d440de61d9b567dc504e300ebbab0873917f",
+      "sha256": "7f3bd0769edebc4734b2f63cf19a48226b27ea8e05ef0061d1cc13249eb7fc73",
       "required": true,
       "counts": {
         "programs": 227
@@ -30,18 +30,18 @@
     },
     "transfers": {
       "file": "transfers.json",
-      "sha256": "2c46cc5ab72914acf2e16cf90fc0b65927f8046df8f5df6dd5e21d77a4dbfb07",
+      "sha256": "7cb3b8bf45379fad7d61a77ed4c5cf3829e4dc5ec22343655dc4e95c207c09ea",
       "required": true,
       "counts": {
-        "rows": 1270
+        "rows": 1269
       }
     },
     "search": {
       "file": "search.json",
-      "sha256": "487bdeb576ed9bde8342a637aa8f29334ccedabe5c42d21711be41438051c9e8",
+      "sha256": "f1d47fd95f8e9f7953c35225d5fc1f22c97a1551bbc9598938635e28ce22ffdc",
       "required": true,
       "counts": {
-        "entries": 3891
+        "entries": 3890
       }
     }
   }
