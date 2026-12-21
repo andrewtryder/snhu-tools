@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { DynamicDegreeMapGraph } from "@/components/graph/DynamicDegreeMapGraph";
 import { ProgramCourseInventory } from "@/components/programs/ProgramCourseInventory";
 import type { CourseNodeData, PrerequisiteEdgeData } from "@/types/program";
@@ -24,11 +24,18 @@ export function ProgramMapView({
   sourceName?: string;
   courseDescriptions: Record<string, string>;
 }) {
-  const [viewMode, setViewMode] = useState<ViewMode>(() => {
-    if (typeof window === "undefined") return "map";
-    return window.matchMedia("(max-width: 767px)").matches ? "list" : "map";
-  });
+  const [viewMode, setViewMode] = useState<ViewMode>("map");
   const [focusNodeId, setFocusNodeId] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!window.matchMedia("(max-width: 767px)").matches) {
+      return;
+    }
+    const frame = requestAnimationFrame(() => {
+      setViewMode("list");
+    });
+    return () => cancelAnimationFrame(frame);
+  }, []);
 
   const handleFocusCourse = useCallback((code: string) => {
     const match = nodesData.find((node) => node.code.toUpperCase() === code.toUpperCase());

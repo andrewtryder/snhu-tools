@@ -136,4 +136,44 @@ describe("AppHeader Component", () => {
     render(<AppHeader />);
     expect(screen.queryByRole("button", { name: /Browse Programs/i })).not.toBeInTheDocument();
   });
+
+  it("opens mobile drawer on Cmd+K when desktop search input is not visible", async () => {
+    const originalOffsetParent = Object.getOwnPropertyDescriptor(
+      HTMLInputElement.prototype,
+      "offsetParent",
+    );
+
+    Object.defineProperty(HTMLInputElement.prototype, "offsetParent", {
+      configurable: true,
+      get() {
+        const el = this as HTMLInputElement;
+        const desktopWrapper = el.closest(".lg\\:max-w-md");
+        if (desktopWrapper) {
+          return null;
+        }
+        return el.parentElement;
+      },
+    });
+
+    const user = userEvent.setup();
+    render(<AppHeader />);
+
+    await user.keyboard("{Meta>}k{/Meta}");
+
+    await waitFor(() => {
+      expect(screen.getByRole("dialog", { name: "Mobile navigation" })).toBeInTheDocument();
+    });
+
+    const drawer = screen.getByRole("dialog", { name: "Mobile navigation" });
+    await waitFor(() => {
+      const drawerSearch = within(drawer).getByRole("combobox", {
+        name: /Search SNHU programs, courses, and transfer options/i,
+      });
+      expect(drawerSearch).toHaveFocus();
+    });
+
+    if (originalOffsetParent) {
+      Object.defineProperty(HTMLInputElement.prototype, "offsetParent", originalOffsetParent);
+    }
+  });
 });

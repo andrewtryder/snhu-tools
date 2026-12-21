@@ -13,7 +13,6 @@ import {
   useReactFlow,
   type Node,
   type Edge,
-  EdgeTypes,
   NodeTypes,
 } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
@@ -40,8 +39,6 @@ import {
   PrinterIcon,
   SparklesIcon,
   ZapIcon,
-  ChevronDownIcon,
-  ChevronUpIcon,
 } from "lucide-react";
 
 const CourseDetailDrawer = dynamic(
@@ -57,10 +54,6 @@ const nodeTypes: NodeTypes = {
   requirementRuleNode: RequirementRuleNode,
   informationalNode: InformationalNode,
   sectionHeaderNode: SectionHeaderNode,
-};
-
-const edgeTypes: EdgeTypes = {
-  // Custom edge types will be defined inline in the component
 };
 
 export interface DegreeMapGraphProps {

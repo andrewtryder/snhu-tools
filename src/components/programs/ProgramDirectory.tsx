@@ -64,7 +64,13 @@ function ProgramCardGrid({ programs }: { programs: DegreeProgram[] }) {
               </div>
               <div>
                 <h2 className="text-base font-bold text-on-surface transition-colors hover:text-primary">
-                  <Link href={`/programs/${program.slug}`} prefetch={false}>{program.title}</Link>
+                  <Link
+                    href={`/programs/${program.slug}`}
+                    prefetch={false}
+                    className="after:absolute after:inset-0"
+                  >
+                    {program.title}
+                  </Link>
                 </h2>
                 <p className="mt-0.5 text-xs text-on-surface-variant">{program.credential}</p>
               </div>
@@ -80,22 +86,10 @@ function ProgramCardGrid({ programs }: { programs: DegreeProgram[] }) {
                 ? "Catalog summary only"
                 : `${program.requiredCourseCount} mapped core courses`}
             </span>
-            <Link
-              href={`/programs/${program.slug}`}
-              prefetch={false}
-              className="flex items-center gap-1 font-semibold text-primary hover:underline"
-            >
-              Explore Map <ArrowRightIcon className="h-3.5 w-3.5" />
-            </Link>
+            <span className="pointer-events-none flex items-center gap-1 font-semibold text-primary">
+              Explore Map <ArrowRightIcon className="h-3.5 w-3.5" aria-hidden="true" />
+            </span>
           </div>
-          
-          {/* Stretched link for full card clickability */}
-          <Link
-            href={`/programs/${program.slug}`}
-            prefetch={false}
-            className="absolute inset-0 z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
-            aria-label={`View ${program.title} degree map`}
-          />
         </Card>
       ))}
     </div>

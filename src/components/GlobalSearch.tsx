@@ -8,6 +8,17 @@ import type { GlobalSearchResult, GlobalSearchResponse } from "@/lib/search/type
 interface GlobalSearchProps {
   className?: string;
   placeholder?: string;
+  /** When false, this instance does not listen for global ⌘K or `/` (e.g. duplicate in mobile drawer). */
+  registerKeyboardShortcuts?: boolean;
+  /** Called when a shortcut fires but this input is not visible (hidden on small viewports). */
+  onShortcutUnavailable?: () => void;
+}
+
+function isEditableElement(el: Element | null): boolean {
+  if (!el || !(el instanceof HTMLElement)) return false;
+  const tag = el.tagName;
+  if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return true;
+  return el.isContentEditable;
 }
 
 function getItemId(listboxId: string, index: number): string {
@@ -45,6 +56,8 @@ function HighlightMatch({ text, query }: { text: string | null | undefined; quer
 export function GlobalSearch({
   className = "",
   placeholder = "Search programs, courses, or transfer options...",
+  registerKeyboardShortcuts = true,
+  onShortcutUnavailable,
 }: GlobalSearchProps) {
   const router = useRouter();
   const [query, setQuery] = useState("");
@@ -54,13 +67,13 @@ export function GlobalSearch({
   const [isFocused, setIsFocused] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [highlightedIndex, setHighlightedIndex] = useState(-1);
-  const [showShortcutHint, setShowShortcutHint] = useState(false);
 
   const containerRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const listboxId = useId();
 
   const trimmedQuery = query.trim();
+  const showShortcutHint = !isFocused && !trimmedQuery;
 
   // Derived state to avoid setState in effect body
   const activeData = trimmedQuery.length < 2 ? null : data;
@@ -142,29 +155,38 @@ export function GlobalSearch({
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  // Keyboard shortcut hint (⌘K / /)
+  const focusSearchFromShortcut = useCallback(() => {
+    const input = inputRef.current;
+    if (input && input.offsetParent !== null) {
+      input.focus();
+      return;
+    }
+    onShortcutUnavailable?.();
+  }, [onShortcutUnavailable]);
+
   useEffect(() => {
+    if (!registerKeyboardShortcuts) return;
+
     function handleKeyDown(e: KeyboardEvent) {
-      // Show hint on ⌘K or / (when not in input)
       if ((e.metaKey || e.ctrlKey) && e.key === "k") {
         e.preventDefault();
-        inputRef.current?.focus();
-        setShowShortcutHint(false);
-      } else if (e.key === "/" && document.activeElement !== inputRef.current) {
-        e.preventDefault();
-        inputRef.current?.focus();
-        setShowShortcutHint(false);
+        focusSearchFromShortcut();
+        return;
       }
-      
-      // Show hint when input is focused but empty
-      if (e.target === inputRef.current && !trimmedQuery) {
-        setShowShortcutHint(true);
+
+      if (e.key === "/") {
+        if (e.metaKey || e.ctrlKey || e.altKey) return;
+        const target = e.target as Element | null;
+        const active = document.activeElement;
+        if (isEditableElement(target) || isEditableElement(active)) return;
+        e.preventDefault();
+        focusSearchFromShortcut();
       }
     }
-    
+
     document.addEventListener("keydown", handleKeyDown);
     return () => document.removeEventListener("keydown", handleKeyDown);
-  }, [trimmedQuery]);
+  }, [focusSearchFromShortcut, registerKeyboardShortcuts]);
 
   // Clear search
   const handleClear = useCallback((e: React.MouseEvent) => {
@@ -262,16 +284,13 @@ export function GlobalSearch({
           onChange={(e) => {
             setQuery(e.target.value);
             setIsOpen(true);
-            setShowShortcutHint(false);
           }}
           onFocus={() => {
             setIsFocused(true);
             if (trimmedQuery.length >= 2) setIsOpen(true);
-            setShowShortcutHint(true);
           }}
           onBlur={() => {
             setIsFocused(false);
-            setShowShortcutHint(false);
           }}
           onKeyDown={handleKeyDown}
           role="combobox"
@@ -306,7 +325,7 @@ export function GlobalSearch({
       </form>
 
       {/* Keyboard shortcut hint */}
-      {showShortcutHint && !trimmedQuery && !isFocused && (
+      {showShortcutHint && (
         <div className="absolute bottom-full left-0 right-0 mb-1.5 px-3 py-1.5 text-xs text-on-surface-variant bg-surface-container-lowest rounded-lg border border-outline-variant shadow-lg flex items-center justify-center gap-2 animate-fade-in">
           <Keyboard className="h-3.5 w-3.5" aria-hidden="true" />
           <span>Press <kbd className="px-1.5 py-0.5 rounded bg-surface-container border border-outline-variant font-mono text-xs">⌘K</kbd> or <kbd className="px-1.5 py-0.5 rounded bg-surface-container border border-outline-variant font-mono text-xs">/</kbd> to focus search</span>

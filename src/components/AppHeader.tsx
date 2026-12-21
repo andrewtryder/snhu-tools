@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, X } from "lucide-react";
@@ -54,8 +54,27 @@ export function AppHeader({ currentPage = "home", initialPrograms = [] }: AppHea
   const pathname = usePathname();
   const [isBrowserOpen, setIsBrowserOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [focusMobileSearchOnOpen, setFocusMobileSearchOnOpen] = useState(false);
+  const mobileDrawerRef = useRef<HTMLDivElement>(null);
 
   const activeSection = resolveActiveSection(pathname, currentPage);
+
+  const openMobileSearchFromShortcut = useCallback(() => {
+    setFocusMobileSearchOnOpen(true);
+    setIsMobileMenuOpen(true);
+  }, []);
+
+  useEffect(() => {
+    if (!isMobileMenuOpen || !focusMobileSearchOnOpen) return;
+    const frame = requestAnimationFrame(() => {
+      const input = mobileDrawerRef.current?.querySelector<HTMLInputElement>(
+        'input[type="search"]',
+      );
+      input?.focus();
+      setFocusMobileSearchOnOpen(false);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [focusMobileSearchOnOpen, isMobileMenuOpen]);
 
   return (
     <>
@@ -65,7 +84,7 @@ export function AppHeader({ currentPage = "home", initialPrograms = [] }: AppHea
             <BrandBadge productName="Tools" ariaLabel="SNHU Tools home" />
 
             <div className="hidden lg:block lg:max-w-md lg:flex-1 lg:mx-4">
-              <GlobalSearch />
+              <GlobalSearch onShortcutUnavailable={openMobileSearchFromShortcut} />
             </div>
 
             <nav className="hidden md:flex items-center gap-1" aria-label="Main navigation">
@@ -110,6 +129,7 @@ export function AppHeader({ currentPage = "home", initialPrograms = [] }: AppHea
             onClick={() => setIsMobileMenuOpen(false)}
           >
             <div
+              ref={mobileDrawerRef}
               className="fixed top-0 right-0 h-full w-full max-w-sm bg-surface shadow-xl border-l border-surface-variant flex flex-col"
               onClick={(e) => e.stopPropagation()}
               role="dialog"
@@ -128,7 +148,10 @@ export function AppHeader({ currentPage = "home", initialPrograms = [] }: AppHea
                 </button>
               </div>
               <div className="p-4 border-b border-surface-variant">
-                <GlobalSearch placeholder="Search programs, courses, transfers..." />
+                <GlobalSearch
+                  placeholder="Search programs, courses, transfers..."
+                  registerKeyboardShortcuts={false}
+                />
               </div>
               <nav className="flex flex-col p-4 space-y-2 flex-1" aria-label="Mobile navigation">
                 {NAV_ITEMS.map((item) => {

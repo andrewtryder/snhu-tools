@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import React from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import TransfersPage, { metadata, getHomepagePayload } from "@/app/transfers/page";
@@ -223,6 +223,51 @@ describe("Transfers UI Components and Pages", () => {
       const csGroupRow = screen.getByRole("button", { name: /CS.*1 item/i });
       expect(csGroupRow).toBeDefined();
       expect(screen.queryByRole("button", { name: /MAT/i })).toBeNull();
+    });
+
+    it("initializes from ?q=CS300, filters the table, and clears via × or Clear search", () => {
+      const datasetWithCs300: TransferCoursesData = {
+        ...mockDataset,
+        CS: {
+          ...mockDataset.CS,
+          CS300: [
+            {
+              subjectPrefix: "CS",
+              courseNumber: "CS300",
+              title: "Data Structures",
+              pid: "pid-300",
+              eligibilityTimeframe: "2020-Present",
+              groupFilter2Name: "Sophia Learning",
+              academicLevel: "Undergraduate",
+              coursePID: "c-300",
+              courseName: "CS300",
+            },
+          ],
+        },
+      };
+
+      mockUseSearchParams.mockReturnValue(new URLSearchParams("q=CS300"));
+
+      render(
+        <TransfersClientPage initialCoursesData={datasetWithCs300} seoFacets={mockFacets} />,
+      );
+
+      const searchInput = screen.getByPlaceholderText(/Search by course/i) as HTMLInputElement;
+      expect(searchInput.value).toBe("CS300");
+      expect(screen.getByText(/matching “CS300”/i)).toBeDefined();
+
+      const clearIcon = within(searchInput.parentElement!).getByRole("button", {
+        name: "Clear search",
+      });
+      fireEvent.click(clearIcon);
+      expect(searchInput.value).toBe("");
+      expect(screen.queryByText(/matching “CS300”/i)).toBeNull();
+
+      fireEvent.change(searchInput, { target: { value: "zzznomatchzz" } });
+      const emptyStateClear = screen.getAllByRole("button", { name: "Clear search" }).at(-1);
+      expect(emptyStateClear).toBeDefined();
+      fireEvent.click(emptyStateClear!);
+      expect(searchInput.value).toBe("");
     });
   });
 

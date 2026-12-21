@@ -31,7 +31,7 @@ describe("CourseExplorerClient component", () => {
     vi.restoreAllMocks();
   });
 
-  it("navigates to /courses/[id] when a single course is searched", () => {
+  it("navigates to /courses/[id] when a single course is searched", async () => {
     render(<CourseExplorerClient />);
 
     const input = screen.getByRole("combobox");
@@ -40,7 +40,9 @@ describe("CourseExplorerClient component", () => {
     const searchBtn = screen.getByRole("button", { name: "Search courses" });
     fireEvent.click(searchBtn);
 
-    expect(pushMock).toHaveBeenCalledWith("/courses/CS330");
+    await waitFor(() => {
+      expect(pushMock).toHaveBeenCalledWith("/courses/CS330");
+    });
     expect(replaceStateSpy).not.toHaveBeenCalled();
   });
 

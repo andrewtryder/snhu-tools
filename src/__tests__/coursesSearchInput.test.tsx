@@ -24,7 +24,7 @@ describe("CourseSearchInput component", () => {
       );
 
       const input = screen.getByRole("combobox", {
-        name: "Search SNHU courses by course ID",
+        name: "Search SNHU courses by course ID, title, or keyword",
       });
       expect(input).toBeInTheDocument();
       expect(input).toHaveAttribute("aria-expanded", "false");
@@ -195,7 +195,7 @@ describe("CourseSearchInput component", () => {
       expect(onSubmit).toHaveBeenCalledWith(["CS300"]);
     });
 
-    it("supports submitting via the explicit Search button for inline variant", () => {
+    it("supports submitting via the explicit Search button for inline variant", async () => {
       const onSubmit = vi.fn();
 
       render(
@@ -211,7 +211,33 @@ describe("CourseSearchInput component", () => {
       expect(searchBtn).toBeEnabled();
 
       fireEvent.click(searchBtn);
-      expect(onSubmit).toHaveBeenCalledWith(["CS330", "CS350"]);
+      await waitFor(() => {
+        expect(onSubmit).toHaveBeenCalledWith(["CS330", "CS350"]);
+      });
+    });
+
+    it("resolves a course title on submit via the search API", async () => {
+      const onSubmit = vi.fn();
+
+      vi.spyOn(globalThis, "fetch").mockResolvedValueOnce({
+        ok: true,
+        json: async () => [{ catalog_course_id: "CS300", title: "Data Structures" }],
+      } as Response);
+
+      render(
+        <CourseSearchInput
+          value="Data Structures"
+          onChange={vi.fn()}
+          onSubmit={onSubmit}
+          variant="inline"
+        />,
+      );
+
+      fireEvent.submit(screen.getByRole("combobox").closest("form")!);
+
+      await waitFor(() => {
+        expect(onSubmit).toHaveBeenCalledWith(["CS300"]);
+      });
     });
 
     it("disables search button when input is empty or loading", () => {

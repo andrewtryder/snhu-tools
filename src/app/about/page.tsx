@@ -51,7 +51,7 @@ export default async function AboutPage() {
                 This site is unofficial and is not affiliated with or endorsed by SNHU. It is not an official degree audit, and the graph is not an official semester-by-semester course sequence. Verify requirements with the official catalog and an academic advisor.
                 <br /><br />
                 <a
-                  href="https://www.snhu.edu/academics/catalog"
+                  href="https://www.snhu.edu/admission/academic-catalogs"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="font-semibold text-amber-800 hover:underline"

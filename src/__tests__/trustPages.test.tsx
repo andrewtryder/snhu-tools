@@ -33,6 +33,10 @@ describe("Trust & Methodology Pages", () => {
     expect(
       screen.getByRole("link", { name: "github.com/andrewtryder/snhu-tools" }),
     ).toHaveAttribute("href", "https://github.com/andrewtryder/snhu-tools");
+    expect(screen.getByRole("link", { name: /Official Academic Catalog/i })).toHaveAttribute(
+      "href",
+      "https://www.snhu.edu/admission/academic-catalogs",
+    );
     expect(screen.getByText(/This project is open source and the code may be found at/i)).toBeInTheDocument();
   }, 15000);
 });

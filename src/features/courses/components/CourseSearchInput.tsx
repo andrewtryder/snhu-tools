@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { Loader2, Search } from "lucide-react";
-import { normalizeCourseId } from "@/lib/courseCode";
+import { isValidCourseId, normalizeCourseId } from "@/lib/courseCode";
 
 interface CourseSuggestion {
   catalog_course_id: string;
@@ -45,7 +45,7 @@ export function CourseSearchInput({
   onSubmit,
   isLoading = false,
   variant = "inline",
-  placeholder = "Search by course ID (e.g. CS499, ACC201)",
+  placeholder = "Search by course ID, title, or keyword (e.g. CS499, Data Structures)",
 }: CourseSearchInputProps) {
   const [suggestions, setSuggestions] = useState<CourseSuggestion[]>([]);
   const [isSearching, setIsSearching] = useState(false);
@@ -144,20 +144,87 @@ export function CourseSearchInput({
     [onChange, onSubmit, value],
   );
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    setIsOpen(false);
+  const resolveTokenToCourseId = useCallback(async (token: string): Promise<string | null> => {
+    const normalized = normalizeCourseId(token);
+    if (isValidCourseId(normalized)) {
+      return normalized;
+    }
 
-    const courseIds = value
+    if (token.trim().length < 2) {
+      return null;
+    }
+
+    try {
+      const response = await fetch(
+        `/api/courses/search?q=${encodeURIComponent(token.trim())}&limit=25`,
+      );
+      if (!response.ok) {
+        return null;
+      }
+      const data: CourseSuggestion[] = await response.json();
+      if (data.length === 0) {
+        return null;
+      }
+      if (data.length === 1) {
+        return data[0].catalog_course_id;
+      }
+
+      const lower = token.trim().toLowerCase();
+      const exactTitle = data.find((course) => course.title.toLowerCase() === lower);
+      if (exactTitle) {
+        return exactTitle.catalog_course_id;
+      }
+
+      const exactId = data.find(
+        (course) => normalizeCourseId(course.catalog_course_id) === normalized,
+      );
+      if (exactId) {
+        return exactId.catalog_course_id;
+      }
+
+      return null;
+    } catch {
+      return null;
+    }
+  }, []);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+
+    if (dropdownOpen && highlightedIndex >= 0 && visibleSuggestions[highlightedIndex]) {
+      selectSuggestion(visibleSuggestions[highlightedIndex]);
+      return;
+    }
+
+    const tokens = value
       .split(",")
-      .map((id) => normalizeCourseId(id))
+      .map((part) => part.trim())
       .filter(Boolean);
 
-    if (courseIds.length > 0) {
-      setIsFocused(false);
-      inputRef.current?.blur();
-      onSubmit(courseIds);
+    if (tokens.length === 0) {
+      return;
     }
+
+    const resolvedIds: string[] = [];
+    for (const token of tokens) {
+      const courseId = await resolveTokenToCourseId(token);
+      if (!courseId) {
+        setSearchError(
+          `No unique match for "${token}". Pick a suggestion or enter a course ID (e.g. CS300).`,
+        );
+        setIsOpen(true);
+        return;
+      }
+      if (!resolvedIds.includes(courseId)) {
+        resolvedIds.push(courseId);
+      }
+    }
+
+    setIsOpen(false);
+    setSearchError(null);
+    setIsFocused(false);
+    inputRef.current?.blur();
+    onSubmit(resolvedIds);
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
@@ -203,7 +270,7 @@ export function CourseSearchInput({
           ref={inputRef}
           type="text"
           role="combobox"
-          aria-label="Search SNHU courses by course ID"
+          aria-label="Search SNHU courses by course ID, title, or keyword"
           aria-expanded={dropdownOpen}
           aria-autocomplete="list"
           aria-controls={visibleSuggestions.length > 0 ? listboxId : undefined}

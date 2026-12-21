@@ -20,7 +20,7 @@ export function CourseSearchHeader({ initialQuery = "" }: { initialQuery?: strin
         }
       }}
       variant="compact"
-      placeholder="Jump to course (e.g. CS330)..."
+      placeholder="Jump to course by ID or title (e.g. CS330, Data Structures)..."
     />
   );
 }
