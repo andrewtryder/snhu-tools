@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.8.0](https://github.com/andrewtryder/snhu-tools/compare/v0.7.0...v0.8.0) (2026-12-21)
+
+
+### Features
+
+* **snapshots:** auto-merge catalog exports after CI ([14a3df3](https://github.com/andrewtryder/snhu-tools/commit/14a3df3789d41241d5edb210c9627bb8556150aa))
+
 ## [0.7.0](https://github.com/andrewtryder/snhu-tools/compare/v0.6.7...v0.7.0) (2026-12-21)
 
 
