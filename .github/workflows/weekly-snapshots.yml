@@ -15,6 +15,10 @@ on:
         description: "Explicitly confirm execution (overrides disabled-by-default guard)"
         type: boolean
         default: false
+      max_shrinkage_percent:
+        description: "Max allowed inventory shrinkage percent before gates fail (default 1)"
+        type: string
+        default: "1"
 
 permissions:
   contents: write
@@ -27,6 +31,8 @@ concurrency:
 jobs:
   snapshot-update:
     name: Generate & Verify Snapshot PR
+    outputs:
+      authorized: ${{ steps.check-auth.outputs.authorized }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -79,9 +85,16 @@ jobs:
             FLAGS="--dry-run"
           fi
 
+          MAX_SHRINK="${{ inputs.max_shrinkage_percent }}"
+          if [ -z "$MAX_SHRINK" ]; then
+            MAX_SHRINK="1"
+          fi
+
           npx tsx scripts/automated-snapshot-update.ts \
             --artifact-dir "$RUNNER_TEMP/snhu-snapshot-update" \
-            --publish-verification $FLAGS
+            --publish-verification \
+            --max-shrinkage-percent "$MAX_SHRINK" \
+            $FLAGS
 
       - name: Run isolated quality checks and production build
         if: steps.check-auth.outputs.authorized == 'true' && inputs.dry_run != true
@@ -154,3 +167,21 @@ jobs:
         run: |
           npm run snapshot:clean
           rm -f "$RUNNER_TEMP/snhu-snapshot-update/.snapshot-pr-summary.md"
+
+  notify-on-failure:
+    name: Snapshot workflow failure notice
+    needs: snapshot-update
+    if: failure() && needs.snapshot-update.outputs.authorized == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Summarize failure for operators
+        run: |
+          {
+            echo "## Weekly Snapshot Update failed"
+            echo ""
+            echo "The public site serves committed JSON under \`src/data/snapshots/\`. **CircleCI catalog sync alone does not refresh production.**"
+            echo ""
+            echo "1. Open the failed workflow run and read the **Generate & Verify Snapshot PR** job log."
+            echo "2. If inventory shrinkage blocked export, inspect Neon transfer/course counts versus the committed snapshot."
+            echo "3. Re-run manually with \`workflow_dispatch\` and adjust \`max_shrinkage_percent\` only after validating the upstream change."
+          } >> "$GITHUB_STEP_SUMMARY"
