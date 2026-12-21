@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { render, screen, fireEvent, waitFor } from "@testing-library/react";
+import { render, screen, fireEvent, waitFor, within } from "@testing-library/react";
 import { CourseSearchInput } from "@/features/courses/components/CourseSearchInput";
 
 describe("CourseSearchInput component", () => {
@@ -239,8 +239,12 @@ describe("CourseSearchInput component", () => {
 
       fireEvent.submit(screen.getByRole("combobox").closest("form")!);
 
-      expect(await screen.findByRole("option", { name: /CS300/ })).toBeInTheDocument();
-      expect(screen.getByRole("option", { name: /IT300/ })).toBeInTheDocument();
+      const listbox = await screen.findByRole("listbox");
+      expect(
+        within(listbox).getByText(/Multiple matches for "Data Structures"/),
+      ).toBeInTheDocument();
+      expect(within(listbox).getByRole("option", { name: /CS300/ })).toBeInTheDocument();
+      expect(within(listbox).getByRole("option", { name: /IT300/ })).toBeInTheDocument();
       expect(onSubmit).not.toHaveBeenCalled();
     });
 

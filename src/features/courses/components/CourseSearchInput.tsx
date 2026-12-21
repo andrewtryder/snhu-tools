@@ -80,7 +80,9 @@ export function CourseSearchInput({
 
       setIsSearching(true);
       setIsOpen(true);
-      setSearchError(null);
+      setSearchError((current) =>
+        current?.startsWith("Multiple matches for") ? current : null,
+      );
       try {
         const response = await fetch(
           `/api/courses/search?q=${encodeURIComponent(activeToken)}&limit=25`,
@@ -132,6 +134,7 @@ export function CourseSearchInput({
       onChange(nextValue);
       setIsOpen(false);
       setSuggestions([]);
+      setSearchError(null);
 
       if (isFirstCourse) {
         setIsFocused(false);
@@ -354,9 +357,10 @@ export function CourseSearchInput({
           >
             {visibleSearchError ? (
               <div className="px-4 py-2.5 text-sm text-error">{visibleSearchError}</div>
-            ) : isSearching && visibleSuggestions.length === 0 ? (
+            ) : null}
+            {isSearching && visibleSuggestions.length === 0 ? (
               <div className="px-4 py-2.5 text-sm text-on-surface-variant">Searching...</div>
-            ) : visibleSuggestions.length === 0 ? (
+            ) : visibleSuggestions.length === 0 && !visibleSearchError ? (
               <div className="px-4 py-2.5 text-sm text-on-surface-variant">
                 No matching courses found.
               </div>
