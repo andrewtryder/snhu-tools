@@ -1,18 +1,18 @@
 {
   "schemaVersion": 1,
-  "createdAt": "2026-12-21T16:39:28.093Z",
+  "createdAt": "2026-12-27T13:44:09.737Z",
   "fixture": false,
   "provenance": {
     "kind": "postgres",
     "source": "postgres-readonly-export",
-    "sourceDigest": "8690865cca95ddfbd24dd0574139ea55f56890dac4fbe069487499bd95f460f5",
-    "approvalReference": "WEEKLY-2026-12-21",
+    "sourceDigest": "b6c97d5157d558391962697958d5e58782dfc2a3176c934c39061ce2bf49d553",
+    "approvalReference": "WEEKLY-2026-12-27",
     "approved": true
   },
   "domains": {
     "programs": {
       "file": "programs.json",
-      "sha256": "7f3bd0769edebc4734b2f63cf19a48226b27ea8e05ef0061d1cc13249eb7fc73",
+      "sha256": "21ba1500a4a642f48d855b4054af4a448e36dd69280bd4d17c2835c94a637455",
       "required": true,
       "counts": {
         "programs": 227
