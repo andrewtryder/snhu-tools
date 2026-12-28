@@ -4,7 +4,7 @@
     "kind": "postgres",
     "source": "postgres-readonly-export",
     "sourceDigest": "b6c97d5157d558391962697958d5e58782dfc2a3176c934c39061ce2bf49d553",
-    "approvalReference": "WEEKLY-2026-12-27",
+    "approvalReference": "WEEKLY-2026-12-28",
     "approved": true
   },
   "baseline": "approved",
